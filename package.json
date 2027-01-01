@@ -1,13 +1,19 @@
 {
   "name": "rhythm-payments",
   "version": "1.0.0",
-  "description": "",
+  "description": "Ритм — мои подписки. Local-first subscription and recurring bill tracker.",
   "scripts": {
     "test": "node --test",
     "build": "node build.js"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": [
+    "subscriptions",
+    "recurring-payments",
+    "offline-first",
+    "pwa",
+    "calendar"
+  ],
+  "author": "Chundaev",
   "license": "MIT",
   "type": "module",
   "dependencies": {
@@ -18,5 +24,6 @@
   "devDependencies": {
     "esbuild": "^0.28.2",
     "prettier": "^3.10.3"
-  }
+  },
+  "private": true
 }

@@ -401,7 +401,7 @@ function render() {
   const rows = events(series, m, last(m));
   const notices = alerts();
   $("header").innerHTML =
-    `<div class="wrap">${btn("page:0", '<span class="mark">' + icon(Activity, 26) + "</span>Ритм", "brand")}<nav>${nav.map((t, i) => btn("page:" + i, icon([LayoutDashboard, Layers, CalendarDays, ChartPie][i], 18) + t, page === i ? "active" : "")).join("")}</nav><div class="actions">${demo ? btn("start", "Демо · Начать", "demo") : ""}${ib("alerts", Bell, "Напоминания", notices.length ? "dot" : "")}${ib("settings", Settings, "Настройки")}</div></div>`;
+    `<div class="wrap">${btn("page:0", '<span class="mark">' + icon(Activity, 26) + '</span><span class="brand-name">Ритм<span class="tagline"><span class="dash"> — </span>мои подписки</span></span>', "brand", "Ритм — мои подписки" )}<nav>${nav.map((t, i) => btn("page:" + i, icon([LayoutDashboard, Layers, CalendarDays, ChartPie][i], 18) + t, page === i ? "active" : "")).join("")}</nav><div class="actions">${demo ? btn("start", "Демо · Начать", "demo") : ""}${ib("alerts", Bell, "Напоминания", notices.length ? "dot" : "")}${ib("settings", Settings, "Настройки")}</div></div>`;
   const overdue =
     page === 0 &&
     m === month(today) &&

@@ -102,6 +102,44 @@ nav,
   font-weight: 850;
   gap: 10px;
 }
+.brand-name {
+  line-height: 1.15;
+  text-align: left;
+  white-space: nowrap;
+}
+.tagline {
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -.3px;
+  color: var(--muted);
+}
+@media (max-width: 1180px) {
+  .tagline {
+    display: block;
+    font-size: 12px;
+    letter-spacing: 0;
+  }
+  .dash {
+    display: none;
+  }
+}
+@media (max-width: 480px) {
+  .tagline {
+    font-size: 10px;
+  }
+  .brand-name {
+    line-height: 1.1;
+  }
+}
+@media (max-width: 360px) {
+  .actions .demo {
+    padding: 6px;
+    font-size: 10px;
+  }
+  .actions .ib {
+    width: 30px;
+  }
+}
 .mark {
   display: grid;
   place-items: center;

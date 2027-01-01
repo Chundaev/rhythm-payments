@@ -1,12 +1,20 @@
-# Ритм · Rhythm
+# Ритм — мои подписки
 
-A local-first subscription and recurring bill tracker with a Russian interface. See what is still due, confirm the actual amount of a bill, and take a 12-month payment calendar with you. No registration, bank connection, analytics or remote font requests.
+**Сколько ещё нужно заплатить до конца месяца?** Ритм собирает подписки, коммунальные счета, рассрочки и другие регулярные платежи в одном календаре. Работает в браузере без регистрации и подключения банка. Интерфейс на русском языке.
 
-![Демонстрационный обзор](overview.png)
+[English guide](README.en.md) · [Как помочь](CONTRIBUTING.md) · [Лицензия MIT](LICENSE)
 
-## Начало работы
+![Обзор месяца с вымышленными платежами](overview.png)
 
-1. Соберите проект по инструкции ниже. Откройте страницу и нажмите «Добавить». Первое сохранение личной записи автоматически уберёт демонстрационные примеры.
+## Попробовать за минуту
+
+Откройте **Rhythm.html** из [готовой сборки](https://github.com/Chundaev/rhythm-payments/releases) в браузере на компьютере или соберите приложение по инструкции ниже. Для установки на телефон используйте версию с HTTPS-сервера.
+
+В деморежиме выберите платёж, измените фактическую сумму и подтвердите оплату. Посмотрите, как изменились остаток и диаграмма. В календаре можно снять отметку. При перезагрузке временные изменения примеров сбрасываются.
+
+## Свои платежи
+
+1. Нажмите «Добавить». Первое сохранение личной записи автоматически уберёт демонстрационные примеры.
 2. Укажите ближайшую дату оплаты. Для пробного периода укажите день первого платного списания и цену продления. Счёт обозначайте псевдонимом. Не вводите номера карт и пароли.
 3. Откройте платёж в обзоре или календаре. Подтвердите фактическую сумму или пропустите одно списание. Чтобы исправить отметку, откройте её в календаре.
 4. В разделе «Подписки» можно изменить тариф, посмотреть историю или установить последний день начислений. Отменить услугу нужно у её поставщика.
@@ -20,9 +28,9 @@ A local-first subscription and recurring bill tracker with a Russian interface. 
 - График с 31 января даст 28 или 29 февраля, затем 31 марта. Интервал четыре недели всегда равен 28 дням. Последний день включён.
 - Каждый итог относится к одной выбранной валюте. Конвертации по условному курсу нет.
 
-## Build and test
+## Сборка и проверка
 
-Use Node.js 22+ and npm. Python is only needed for the example static server.
+Нужны Node.js 22 или новее и npm. Для локального сервера в примере используется Python 3.
 
 ```sh
 npm ci
@@ -31,14 +39,16 @@ npm run build
 python3 -m http.server 3000 --directory dist
 ```
 
-Open http://localhost:3000. Host the contents of dist on a dedicated HTTPS origin to install as a PWA. After the first successful load the service worker caches the application shell for offline use. The standalone Rhythm.html includes the application and fonts. Local file permissions and storage vary between browsers. Use HTTP or HTTPS for consistent storage.
+Перейдите по адресу http://localhost:3000. Для размещения на собственном сервере достаточно каталога `dist`. Используйте отдельный HTTPS-домен. После первого запуска и установки сервис-воркера приложение доступно без сети.
 
-## Privacy and limitations
+## Где хранятся записи
 
-Local storage belongs to a single browser profile and origin. Clearing site data, private browsing or losing the device can remove your records. Use Settings to download a JSON backup before moving or clearing data. Restore replaces the current list after confirmation. Backups and ICS files are unencrypted. Keep them private. Calendar exports contain names and amounts. There is no background payment detection or server-side push.
+Записи остаются в текущем браузере и привязаны к адресу сайта. Для переноса на другое устройство или с локального файла на сайт сначала скачайте копию JSON в настройках и восстановите её по новому адресу. Восстановление заменит текущий список после подтверждения. Работа с локальными HTML-файлами зависит от браузера.
 
-## Contributing
+Очистка данных сайта может удалить все записи. Файлы JSON и ICS содержат незашифрованные данные. Храните их отдельно от проекта. Не прикладывайте их к сообщениям об ошибках.
 
-Run the tests and include a minimal example with synthetic amounts and dates when reporting bugs. Do not attach real billing records. Scheduling logic lives in engine.js, application views in app.js.
+## Обратная связь
 
-MIT for original code. Manrope, Lucide and Simple Icons are covered by THIRD-PARTY.txt. Brand marks belong to their owners. Demo prices are fictional.
+Если расчёт не совпал с ожиданиями, [сообщите об ошибке](https://github.com/Chundaev/rhythm-payments/issues/new/choose). Приведите вымышленные даты и суммы, чтобы проблему можно было повторить без доступа к вашим данным.
+
+Исходный код распространяется по [MIT](LICENSE). Условия использования Manrope, Lucide и Simple Icons приведены в [THIRD-PARTY.txt](THIRD-PARTY.txt). Права на товарные знаки принадлежат их владельцам. Цены в примерах условные.

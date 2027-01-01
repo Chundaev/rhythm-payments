@@ -1,0 +1,39 @@
+# Rhythm — My Subscriptions
+
+[Русская версия](README.md)
+
+Rhythm is an offline-first web app for tracking recurring bills and subscriptions. The interface is in Russian. No account, banking credentials or backend required.
+
+![Monthly dashboard with sample data](overview.png)
+
+## Try it
+
+Open Rhythm.html from the [release files](https://github.com/Chundaev/rhythm-payments/releases) in a desktop browser or build the PWA locally. The first screen contains sample data. Select a bill, enter the amount actually charged and choose **Отметить оплаченным** to mark it paid. Use **Добавить** to create your first personal entry and replace the demo.
+
+## What the totals mean
+
+- The dashboard shows the remaining balance for the selected month and currency. An elapsed due date never marks a payment as paid. Skipped charges are excluded.
+- For a planned 500 bill paid at 470 and another 800 still due, the monthly total is 470 + 800 = 1,270. The remaining balance is 800. Early payments count toward their scheduled month.
+- A monthly schedule anchored to January 31 falls on the last day of February, then March 31. Four weeks means exactly 28 days. The end date is inclusive.
+- Changes to a recurring price affect unconfirmed dates. Confirmed amounts stay in the history. To change the cadence after a payment, end the original schedule and add another.
+- A trial starts billing on the first date you provide. Ending a schedule in Rhythm does not cancel the underlying service.
+- Export upcoming charges as a 12-month ICS snapshot. Import into a separate calendar and replace it when the schedule changes. Alerts at 06:00 UTC depend on calendar support.
+
+## Build and test
+
+Use Node.js 22+ and npm. Python 3 is only needed for the example static server.
+
+```sh
+npm ci
+npm test
+npm run build
+python3 -m http.server 3000 --directory dist
+```
+
+Open http://localhost:3000. Serve the contents of dist on a dedicated HTTPS origin for PWA installation. A service worker caches the application shell for offline use.
+
+## Privacy and support
+
+Browser storage belongs to one profile and origin. Clearing site data can remove all records. Local file storage varies by browser. Export a JSON backup from settings before moving devices or switching origins. Restore replaces existing data after confirmation. JSON and ICS files are unencrypted. Keep them private.
+
+See [Contributing](CONTRIBUTING.md) to report bugs or propose changes. Original code is [MIT licensed](LICENSE). See [third-party notices](THIRD-PARTY.txt) for Manrope, Lucide and Simple Icons. Brand marks belong to their owners.
