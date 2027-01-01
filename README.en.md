@@ -8,7 +8,7 @@ Rhythm is an offline-first web app for tracking recurring bills and subscription
 
 ## Try it
 
-Open Rhythm.html from the [release files](https://github.com/Chundaev/rhythm-payments/releases) in a desktop browser or build the PWA locally. The first screen contains sample data. Select a bill, enter the amount actually charged and choose **Отметить оплаченным** to mark it paid. Use **Добавить** to create your first personal entry and replace the demo.
+[Download the desktop ZIP](https://raw.githubusercontent.com/Chundaev/rhythm-payments/main/downloads/Rhythm.zip), extract it and open Rhythm.html in your browser. You can also host the [PWA build](https://raw.githubusercontent.com/Chundaev/rhythm-payments/main/downloads/rhythm-pwa.zip) or build from source. The first screen contains sample data. Select a bill, enter the amount actually charged and choose **Отметить оплаченным** to mark it paid. Use **Добавить** to create your first personal entry and replace the demo.
 
 ## What the totals mean
 
