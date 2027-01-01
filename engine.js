@@ -1,3 +1,4 @@
+import { validLogo } from "./logos.js";
 export const cats = [
   "Развлечения",
   "Сервисы",
@@ -121,6 +122,7 @@ export function validate(data, lang = "ru") {
       !str(s.id, 64) ||
       !/^[-\w]+$/.test(s.id) ||
       ids.has(s.id) ||
+      !validLogo(s.logo) ||
       !str(s.name, 80) ||
       !s.name.trim() ||
       !str(s.account, 50) ||

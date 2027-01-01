@@ -1,3 +1,4 @@
+import { brands } from "./logos.js";
 import { build } from "esbuild";
 import {
   mkdirSync,
@@ -10,6 +11,17 @@ mkdirSync("dist", { recursive: true });
 const js = (
   await build({
     entryPoints: ["app.js"],
+    define: {
+      LOCAL_LOGOS: JSON.stringify(
+        Object.fromEntries(
+          brands.map(([id]) => [
+            id,
+            "data:image/png;base64," +
+              read("logos/" + id + ".png").toString("base64"),
+          ]),
+        ),
+      ),
+    },
     bundle: true,
     minify: true,
     write: false,

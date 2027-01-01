@@ -10,6 +10,10 @@ Rhythm is an offline-first web app for tracking recurring bills and subscription
 
 [Download the desktop ZIP](https://raw.githubusercontent.com/Chundaev/rhythm-payments/main/downloads/Rhythm.zip), extract it and open Rhythm.html in your browser. You can also host the [PWA build](https://raw.githubusercontent.com/Chundaev/rhythm-payments/main/downloads/rhythm-pwa.zip) or build from source. The first screen contains sample data. Select a bill, enter the amount actually charged and choose **Mark as paid** to mark it paid. Use **Add** to create your first personal entry and replace the demo.
 
+## Choose a logo
+
+Tap the pencil icon next to a payment name to search 56 built-in choices in Russian or English. Select a service, a generic icon, the first letter or Auto. Manual choices survive renaming. Logos work offline and only a short identifier is added to your JSON backup. Older backups default to Auto. [Sources and brand rights](logos/README.md).
+
 ## What the totals mean
 
 - The dashboard shows the remaining balance for the selected month and currency. An elapsed due date never marks a payment as paid. Skipped charges are excluded.

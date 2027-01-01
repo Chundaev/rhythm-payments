@@ -1,3 +1,4 @@
+import { choices, matchLogo, findLogos } from "./logos.js";
 import {
   cats,
   currencies,
@@ -17,6 +18,12 @@ import {
   occurrence,
 } from "./engine.js";
 import {
+  Smartphone,
+  Zap,
+  Car,
+  Dumbbell,
+  GraduationCap,
+  HeartPulse,
   LayoutDashboard,
   CalendarDays,
   Layers,
@@ -290,28 +297,102 @@ function update(s, msg) {
     msg,
   );
 }
-const brandMap = [
-  [/netflix/i, siNetflix, "#121215", "#e50914"],
-  [/spotify/i, siSpotify, "#1ed760", "#101813"],
-  [/chatgpt|openai/i, siOpenai, "#10a37f", "white"],
-  [/telegram/i, siTelegram, "#28a8e9", "white"],
-  [/youtube/i, siYoutube, "#f00", "white"],
-  [/figma/i, siFigma, "#202124", "white"],
-  [/icloud/i, Cloud, "#519afa", "white"],
-  [/apple/i, siApple, "#23232a", "white"],
-  [/notion/i, siNotion, "white", "#171720"],
-  [/adobe/i, siAdobe, "#f13732", "white"],
-  [/интернет|internet|wifi/i, Wifi, "#5d7cf4", "white"],
-  [/аренд|ипотек|rent|mortgage/i, Home, "#9678ef", "white"],
-];
+const localLogos = LOCAL_LOGOS;
+const marks = {
+  netflix: [siNetflix, "#121215", "#e50914"],
+  spotify: [siSpotify, "#1ed760", "#101813"],
+  chatgpt: [siOpenai, "#10a37f"],
+  telegram: [siTelegram, "#28a8e9"],
+  youtube: [siYoutube, "#f00"],
+  figma: [siFigma, "#202124"],
+  icloud: [Cloud, "#519afa"],
+  apple: [siApple, "#23232a"],
+  notion: [siNotion, "white", "#171720"],
+  adobe: [siAdobe, "#f13732"],
+  wifi: [Wifi, "#5d7cf4"],
+  home: [Home, "#9678ef"],
+  phone: [Smartphone, "#4771cd"],
+  power: [Zap, "#ce730e"],
+  car: [Car, "#278299"],
+  gym: [Dumbbell, "#d55371"],
+  study: [GraduationCap, "#6b4bea"],
+  health: [HeartPulse, "#de415d"],
+  card: [CreditCard, "#345577"],
+  cloud: [Cloud, "#498ac6"],
+};
 function logo(s) {
-  const [, mark, bg, fg] = brandMap.find(([r]) => r.test(s.name)) || [
-    null,
+  const id = s.logo || matchLogo(s.name);
+  const src = localLogos[id];
+  if (src) return `<span class="logo raster"><img alt="" src="${src}"></span>`;
+  const [mark, bg, fg = "white"] = marks[id] || [
     null,
     colors[cats.indexOf(s.cat)],
-    "white",
   ];
-  return `<span class="logo" style="background:${bg};color:${fg}">${mark?.path ? `<svg viewBox="0 0 24 24" width="23" height="23" fill="currentColor"><path d="${mark.path}"/></svg>` : mark ? icon(mark, 22) : esc(Array.from(s.name)[0].toUpperCase())}</span>`;
+  return `<span class="logo" aria-hidden="true" style="background:${bg};color:${fg}">${mark?.path ? `<svg viewBox="0 0 24 24" width="23" height="23" fill="currentColor"><path d="${mark.path}"/></svg>` : mark ? icon(mark, 22) : esc(Array.from(s.name.trim())[0]?.toUpperCase() || "?")}</span>`;
+}
+
+function attachLogoPicker(current) {
+  const trigger = $("#pickLogo");
+  const name = $("[name=name]"),
+    category = $("[name=cat]"),
+    value = $("[name=logo]");
+  value.value = current || "";
+  const view = () => ({
+    name: name.value,
+    cat: category.value,
+    logo: value.value,
+  });
+  function preview() {
+    trigger.innerHTML = logo(view()) + "<span>" + icon(Pencil, 12) + "</span>";
+    const choice = choices.find(([id]) => id === value.value);
+    const label = choice
+      ? t(choice[1], choice[2])
+      : value.value
+        ? t("Первая буква", "Initial")
+        : t("Автоматически", "Automatic");
+    trigger.title = t("Выбрать логотип", "Choose logo") + " · " + label;
+    trigger.setAttribute("aria-label", trigger.title);
+  }
+  name.addEventListener("input", preview);
+  category.addEventListener("change", preview);
+  preview();
+  trigger.onclick = () => {
+    const picker = document.createElement("dialog");
+    picker.className = "logoPicker";
+    picker.setAttribute("aria-labelledby", "logoTitle");
+    const phrase = t("Найти логотип", "Search logos");
+    picker.innerHTML = `<div class="title"><h2 id="logoTitle">${t("Логотип платежа", "Payment logo")}</h2><button class="ib" type="button" aria-label="${t("Закрыть", "Close")}" data-dismiss>${icon(X)}</button></div>
+  <div class="logoSearch">${icon(Search)}<input type="search" aria-label="${phrase}" placeholder="${phrase}" autocomplete="off"></div>
+  <div class="modes"></div><div class="logoList"></div>`;
+    document.body.append(picker);
+    const search = picker.querySelector("input"),
+      results = picker.querySelector(".logoList");
+    function option(id, label, extra = "") {
+      return `<button type="button" aria-pressed="${value.value === id}" data-logo="${id}" class="logoChoice" title="${esc(label)}">${logo({ ...view(), logo: id })}<span>${esc(label)}</span>${extra}</button>`;
+    }
+    picker.querySelector(".modes").innerHTML =
+      option("", t("Авто", "Auto")) +
+      option("initial", t("Первая буква", "Initial"));
+    function populate() {
+      const items = findLogos(search.value);
+      results.innerHTML =
+        items.map(([id, ru, en]) => option(id, t(ru, en))).join("") ||
+        `<p class="wide" role="status">${t("Ничего не найдено. Попробуйте другое название или выберите первую букву.", "No matches. Try another name or choose Initial.")}</p>`;
+      results.scrollTop = 0;
+    }
+    search.oninput = populate;
+    picker.onclick = (e) => {
+      if (e.target.closest("[data-dismiss]")) return picker.close();
+      const item = e.target.closest("[data-logo]");
+      if (!item) return;
+      value.value = item.dataset.logo;
+      preview();
+      picker.close();
+    };
+    picker.onclose = () => picker.remove();
+    populate();
+    picker.showModal();
+  };
 }
 const dueLabel = (d) =>
   d === today
@@ -551,7 +632,7 @@ function edit(s) {
     `
  ${personal ? t("<p>Это будет ваш первый платёж. Примеры исчезнут из обзора.</p>", "<p>Saving your first payment will remove the sample data.</p>") : ""}
  <div class="fields">
- ${field(t("Название", "Name"), t('<input required maxlength="80" name="name" placeholder="Например, Netflix или интернет" value="', '<input required maxlength="80" name="name" placeholder="For example, Netflix or internet" value="') + esc(init.name) + '">', "wide")}
+ <div class="wide nameLogo"><button type="button" id="pickLogo" aria-haspopup="dialog"></button><input type="hidden" name="logo"> ${field(t("Название", "Name"), t('<input required maxlength="80" name="name" placeholder="Например, Netflix или интернет" value="', '<input required maxlength="80" name="name" placeholder="For example, Netflix or internet" value="') + esc(init.name) + '">')}</div>
  ${field(t("Сумма", "Amount"), price(init.amount))}
  ${field(t("Валюта", "Currency"), '<select name="currency" ' + (locked ? "disabled" : "") + ">" + options(currencies, init.currency) + "</select>")}
  ${field(t("Периодичность", "Repeat"), '<select name="cycle" ' + (locked ? "disabled" : "") + ">" + options({ ...periods(), custom: t("Свой интервал", "Custom interval") }, custom ? "custom" : init.unit + init.step) + "</select>")}
@@ -587,6 +668,7 @@ function edit(s) {
           : Number(v.cycle.slice(unit.length));
       const item = {
         id: s?.id || uid(),
+        ...(v.logo ? { logo: v.logo } : {}),
         name: v.name.trim(),
         amount,
         account: v.account.trim(),
@@ -654,6 +736,7 @@ function edit(s) {
       else commit();
     },
   );
+  attachLogoPicker(init.logo);
   $("[name=cycle]").onchange = (e) =>
     ($("#custom").hidden = e.target.value !== "custom");
 }

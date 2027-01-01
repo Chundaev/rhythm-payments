@@ -114,3 +114,51 @@ test("trial alerts use the requested language and retain user text", () => {
   );
   assert.doesNotMatch(file, /Конец пробного периода/);
 });
+import { brands, choices, findLogos, matchLogo } from "./logos.js";
+import { readFileSync } from "node:fs";
+test("logo keys are stable and each catalog brand has a local PNG", () => {
+  assert.equal(new Set(choices.map(([id]) => id)).size, choices.length);
+  for (const [id] of brands)
+    assert.equal(
+      readFileSync(new URL("./logos/" + id + ".png", import.meta.url))
+        .subarray(1, 4)
+        .toString(),
+      "PNG",
+    );
+});
+test("logo search and detection match aliases and the most specific name", () => {
+  for (const [name, id] of [
+    ["Яндекс Плюс", "yandex-plus"],
+    ["Тинькофф", "t-bank"],
+    ["VK Видео", "vk-video"],
+    ["Кион музыка", "kion_music"],
+    ["ChatGPT Plus", "chatgpt"],
+    ["интернет", "wifi"],
+    ["Netflix Premium", "netflix"],
+    ["iCloud+", "icloud"],
+    ["Аренда офиса", "home"],
+    ["VK", "vk"],
+    ["Apple TV", "apple"],
+    ["Yandex Music", "yandex-music"],
+    ["unknown", ""],
+  ]) {
+    assert.equal(matchLogo(name) || "", id, name);
+  }
+  assert.equal(findLogos("т банк")[0][0], "t-bank");
+  assert.equal(findLogos(" Яндекс   Диск ")[0][0], "yandex-disk");
+});
+test("backups accept manual choices, initials or v1 defaults but reject untrusted logo data", () => {
+  for (const logo of ["yandex-plus", "initial", undefined])
+    assert.equal(
+      validate({ version: 1, list: [{ ...s, logo }] })[0].logo,
+      logo,
+    );
+  for (const logo of [
+    "https://example.com/image.svg",
+    "<svg>",
+    {},
+    null,
+    "__proto__",
+  ])
+    assert.throws(() => validate({ version: 1, list: [{ ...s, logo }] }));
+});

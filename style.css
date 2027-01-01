@@ -1084,3 +1084,136 @@ footer a:hover {
     display: none;
   }
 }
+.raster {
+  background: #fff;
+  overflow: hidden;
+}
+.raster img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.nameLogo {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 12px;
+  align-items: end;
+}
+#pickLogo {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  align-self: end;
+  margin-bottom: 1px;
+  border-radius: 13px;
+}
+#pickLogo .logo {
+  width: 44px;
+  height: 44px;
+}
+#pickLogo > span:last-child {
+  position: absolute;
+  bottom: -4px;
+  right: -5px;
+  color: white;
+  background: #6645dc;
+  border: 2px solid var(--paper);
+  border-radius: 50%;
+  width: 23px;
+  height: 23px;
+  display: grid;
+  place-items: center;
+}
+.logoPicker {
+  width: min(510px, 95vw);
+  padding: 22px;
+}
+.logoPicker[open] {
+  display: flex;
+  flex-direction: column;
+  max-height: min(86dvh, 670px);
+  overflow: hidden;
+}
+.logoPicker::backdrop {
+  background: #12112b33;
+}
+.logoSearch {
+  position: relative;
+}
+.logoSearch svg {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  left: 13px;
+  color: var(--muted);
+}
+.logoSearch input {
+  width: 100%;
+  padding-left: 40px;
+}
+.modes,
+.logoList {
+  display: grid;
+  gap: 8px;
+}
+.modes {
+  grid-template-columns: 1fr 1fr;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.logoList {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px 3px 4px;
+  min-height: 0;
+}
+.logoChoice {
+  border-radius: 13px;
+  border: 1px solid transparent;
+  flex-direction: column;
+  justify-content: start;
+  padding: 9px 3px;
+  font-size: 12px;
+  line-height: 1.35;
+  gap: 7px;
+}
+.logoChoice:hover,
+.logoChoice[aria-pressed="true"] {
+  background: var(--tint);
+}
+.logoChoice[aria-pressed="true"] {
+  border-color: var(--purple);
+  color: var(--purple);
+}
+.modes .logoChoice {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 4px;
+  background: var(--bg);
+  font-size: 13px;
+}
+.modes .logo {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+}
+.modes .logo svg {
+  width: 18px;
+  height: 18px;
+}
+@media (max-width: 480px) {
+  .logoPicker {
+    padding: 16px;
+  }
+  .logoList {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .logoList .logo {
+    width: 40px;
+    height: 40px;
+  }
+}
