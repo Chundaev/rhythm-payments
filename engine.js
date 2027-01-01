@@ -104,13 +104,17 @@ export function validDate(d) {
 }
 const validAmount = (a) => Number.isSafeInteger(a) && a > 0 && a < 1e10;
 const str = (s, max) => typeof s === "string" && s.length <= max;
-export function validate(data) {
+export function validate(data, lang = "ru") {
   if (
     data?.version !== 1 ||
     !Array.isArray(data.list) ||
     data.list.length > 1000
   )
-    throw Error("Неверный формат или больше 1000 записей");
+    throw Error(
+      lang === "en"
+        ? "Invalid format or more than 1,000 entries"
+        : "Неверный формат или больше 1000 записей",
+    );
   const ids = new Set();
   for (const s of data.list) {
     if (
@@ -136,7 +140,11 @@ export function validate(data) {
       typeof s.log !== "object" ||
       Array.isArray(s.log)
     )
-      throw Error("Проверьте поля и даты платежа");
+      throw Error(
+        lang === "en"
+          ? "Check payment details and dates"
+          : "Проверьте поля и даты платежа",
+      );
     ids.add(s.id);
     for (const [d, e] of Object.entries(s.log)) {
       if (
@@ -145,12 +153,16 @@ export function validate(data) {
         !["skip", "paid"].includes(e.status) ||
         !validAmount(e.amount)
       )
-        throw Error("Проверьте историю платежей");
+        throw Error(
+          lang === "en"
+            ? "Check payment history"
+            : "Проверьте историю платежей",
+        );
     }
   }
   return data.list;
 }
-export function calendarFile(rows) {
+export function calendarFile(rows, lang = "ru") {
   const clean = (s) =>
     s
       .replace(/\\/g, "\\\\")
@@ -165,7 +177,11 @@ export function calendarFile(rows) {
   for (const { s, d, amount, status } of rows) {
     if (status !== "due") continue;
     const title = clean(
-      (s.trial && s.start === d ? "Конец пробного периода · " : "") +
+      (s.trial && s.start === d
+        ? lang === "en"
+          ? "Trial ends · "
+          : "Конец пробного периода · "
+        : "") +
         s.name +
         " — " +
         amount / 100 +

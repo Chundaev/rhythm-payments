@@ -1,14 +1,14 @@
 # Rhythm — My Subscriptions
 
-[Русская версия](README.md)
+[**Open Rhythm**](https://rhythm-payments.chundaev.chatgpt.site/) · [Русская версия](README.md)
 
-Rhythm is an offline-first web app for tracking recurring bills and subscriptions. The interface is in Russian. No account, banking credentials or backend required.
+Rhythm is an offline-first web app for tracking recurring bills and subscriptions. Switch between English and Russian in the header. No account, banking credentials or backend required.
 
-![Monthly dashboard with sample data](overview.png)
+![Monthly dashboard with sample data](overview.en.png)
 
 ## Try it
 
-[Download the desktop ZIP](https://raw.githubusercontent.com/Chundaev/rhythm-payments/main/downloads/Rhythm.zip), extract it and open Rhythm.html in your browser. You can also host the [PWA build](https://raw.githubusercontent.com/Chundaev/rhythm-payments/main/downloads/rhythm-pwa.zip) or build from source. The first screen contains sample data. Select a bill, enter the amount actually charged and choose **Отметить оплаченным** to mark it paid. Use **Добавить** to create your first personal entry and replace the demo.
+[Download the desktop ZIP](https://raw.githubusercontent.com/Chundaev/rhythm-payments/main/downloads/Rhythm.zip), extract it and open Rhythm.html in your browser. You can also host the [PWA build](https://raw.githubusercontent.com/Chundaev/rhythm-payments/main/downloads/rhythm-pwa.zip) or build from source. The first screen contains sample data. Select a bill, enter the amount actually charged and choose **Mark as paid** to mark it paid. Use **Add** to create your first personal entry and replace the demo.
 
 ## What the totals mean
 

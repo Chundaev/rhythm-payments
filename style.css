@@ -110,7 +110,7 @@ nav,
 .tagline {
   font-size: 15px;
   font-weight: 650;
-  letter-spacing: -.3px;
+  letter-spacing: -0.3px;
   color: var(--muted);
 }
 @media (max-width: 1180px) {
@@ -1020,5 +1020,67 @@ p {
   }
   .top:has(select) h1 {
     font-size: 20px;
+  }
+}
+.language {
+  color: var(--purple);
+  font-size: 13px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  height: 34px;
+  min-width: 36px;
+  margin-right: 4px;
+}
+.language:hover {
+  background: var(--tint);
+}
+footer a {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 2.6;
+  text-underline-offset: 3px;
+}
+footer a:hover {
+  color: var(--purple);
+}
+@media (max-width: 1030px) and (min-width: 921px) {
+  nav button {
+    padding: 10px 7px;
+    gap: 4px;
+  }
+  .actions {
+    gap: 2px;
+  }
+}
+@media (max-width: 480px) {
+  .actions .demo {
+    margin: 0;
+    padding: 6px;
+  }
+  .language {
+    margin-right: 1px;
+    min-width: 32px;
+    height: 32px;
+    font-size: 12px;
+  }
+  .actions .ib {
+    width: 32px;
+  }
+  .actions {
+    gap: 2px;
+  }
+  .tagline {
+    font-size: 11px;
+  }
+  .brand-name {
+    font-size: 19px;
+  }
+  .row .stamp {
+    max-width: 27%;
+  }
+}
+@media (max-width: 355px) {
+  .actions .demo {
+    display: none;
   }
 }

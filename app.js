@@ -88,8 +88,30 @@ const esc = (s) =>
 const btn = (a, t, cls = "", label = "") =>
   `<button type="button" class="${cls}" data-a="${a}" ${label ? 'aria-label="' + esc(label) + '" title="' + esc(label) + '"' : ""}>${t}</button>`;
 const ib = (a, i, label, cls = "") => btn(a, icon(i), "ib " + cls, label);
+const languageKey = "rhythm.language";
+let lang = navigator.language.toLowerCase().startsWith("ru") ? "ru" : "en";
+try {
+  const preferred = localStorage.getItem(languageKey);
+  if (preferred === "en" || preferred === "ru") lang = preferred;
+} catch {
+  /* Running without storage still permits previewing the demo. */
+}
+const t = (ru, en) => (lang === "ru" ? ru : en);
+// v1 backups store Russian category names. Translate only their display labels.
+const englishCats = [
+  "Entertainment",
+  "Services",
+  "Home & mobile",
+  "Work",
+  "Health",
+  "Other",
+];
+const category = (name) => t(name, englishCats[cats.indexOf(name)] ?? name);
 const fmt = (d, options) =>
-  date(d).toLocaleDateString("ru-RU", { ...options, timeZone: "UTC" });
+  date(d).toLocaleDateString(t("ru-RU", "en-US"), {
+    ...options,
+    timeZone: "UTC",
+  });
 const short = (d) =>
   fmt(d, { day: "numeric", month: "short" }).replace(".", "");
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
@@ -116,27 +138,41 @@ const colors = [
   "#ed739a",
   "#a5abbe",
 ];
-const nav = ["Обзор", "Подписки", "Календарь", "Аналитика"];
+const navigation = () => [
+  t("Обзор", "Overview"),
+  t("Подписки", "Subscriptions"),
+  t("Календарь", "Calendar"),
+  t("Аналитика", "Insights"),
+];
 const symbols = { RUB: "₽", EUR: "€", USD: "$", GBP: "£", KZT: "₸" };
 const money = (a, c = currency) =>
-  (a / 100).toLocaleString("ru-RU", {
-    minimumFractionDigits: a % 100 ? 2 : 0,
-  }) +
-  " " +
-  (symbols[c] || c);
-const periods = {
-  month1: "Ежемесячно",
-  month3: "Ежеквартально",
-  month6: "Каждые полгода",
-  month12: "Ежегодно",
-  day7: "Еженедельно",
-  day14: "Каждые 2 недели",
-  day28: "Каждые 4 недели",
-  once1: "Один раз",
-};
+  lang === "en"
+    ? (a / 100).toLocaleString("en-US", {
+        style: "currency",
+        currency: c,
+        minimumFractionDigits: a % 100 ? 2 : 0,
+        maximumFractionDigits: 2,
+      })
+    : (a / 100).toLocaleString("ru-RU", {
+        minimumFractionDigits: a % 100 ? 2 : 0,
+      }) +
+      " " +
+      (symbols[c] || c);
+const periods = () => ({
+  month1: t("Ежемесячно", "Monthly"),
+  month3: t("Ежеквартально", "Quarterly"),
+  month6: t("Каждые полгода", "Every 6 months"),
+  month12: t("Ежегодно", "Yearly"),
+  day7: t("Еженедельно", "Weekly"),
+  day14: t("Каждые 2 недели", "Every 2 weeks"),
+  day28: t("Каждые 4 недели", "Every 4 weeks"),
+  once1: t("Один раз", "Once"),
+});
 const cycle = (s) =>
-  periods[s.unit + s.step] ||
-  "Интервал " + s.step + (s.unit === "day" ? " дн." : " мес.");
+  periods()[s.unit + s.step] ||
+  t("Интервал ", "Interval ") +
+    s.step +
+    (s.unit === "day" ? t(" дн.", " days") : t(" мес.", " months"));
 const uid = () =>
   crypto.randomUUID?.() ||
   Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-");
@@ -148,11 +184,11 @@ function sample() {
     ["Spotify Premium", 349, 0],
     ["ChatGPT Plus", 1990, 1],
     ["Telegram Premium", 299, 1],
-    ["Домашний интернет", 850, 2],
+    [t("Домашний интернет", "Home internet"), 850, 2],
     ["YouTube Premium", 499, 0],
     ["Figma", 1290, 3],
     ["iCloud+", 199, 1],
-    ["Мобильная связь", 650, 2],
+    [t("Мобильная связь", "Mobile plan"), 650, 2],
     ["Adobe Creative Cloud", 2490, 3],
     ["Apple Music", 249, 0],
     ["Notion", 890, 3],
@@ -170,7 +206,8 @@ function sample() {
       cat: cats[c],
       unit: "month",
       step: 1,
-      account: i % 2 ? "Основная" : "Для подписок",
+      account:
+        i % 2 ? t("Основная", "Main card") : t("Для подписок", "Subscriptions"),
       note: "",
       remind: 1,
       trial: false,
@@ -199,18 +236,28 @@ function load() {
     demo = stored === null;
     list = demo ? sample() : validate(JSON.parse(stored));
   } catch {
-    toast("Ошибка чтения данных. Проверьте доступ к хранилищу.");
+    toast(
+      t(
+        "Ошибка чтения данных. Проверьте доступ к хранилищу.",
+        "Unable to read data. Check your browser storage permissions.",
+      ),
+    );
   }
 }
 function save(items, message) {
   try {
     const obj = { version: 1, list: items };
-    validate(obj);
+    validate(obj, lang);
     if (stored !== localStorage.getItem(key)) {
       dialog.close();
       load();
       render();
-      toast("Данные изменились в другой вкладке. Повторите действие.");
+      toast(
+        t(
+          "Данные изменились в другой вкладке. Повторите действие.",
+          "Data changed in another tab. Please try again.",
+        ),
+      );
       return;
     }
     if (!demo) {
@@ -221,12 +268,15 @@ function save(items, message) {
     list = items;
     dialog.close();
     render();
-    toast(message + (demo ? " · деморежим" : ""));
+    toast(message + (demo ? t(" · деморежим", " · demo") : ""));
   } catch (e) {
     const warning =
       e.name === "Error"
         ? e.message
-        : "Не удалось сохранить. Проверьте место и доступ к хранилищу.";
+        : t(
+            "Не удалось сохранить. Проверьте место и доступ к хранилищу.",
+            "Unable to save. Check storage permissions and free space.",
+          );
     if (dialog.open && $(".error")) $(".error").textContent = warning;
     else {
       dialog.close();
@@ -251,8 +301,8 @@ const brandMap = [
   [/apple/i, siApple, "#23232a", "white"],
   [/notion/i, siNotion, "white", "#171720"],
   [/adobe/i, siAdobe, "#f13732", "white"],
-  [/интернет|wifi/i, Wifi, "#5d7cf4", "white"],
-  [/аренд|ипотек/i, Home, "#9678ef", "white"],
+  [/интернет|internet|wifi/i, Wifi, "#5d7cf4", "white"],
+  [/аренд|ипотек|rent|mortgage/i, Home, "#9678ef", "white"],
 ];
 function logo(s) {
   const [, mark, bg, fg] = brandMap.find(([r]) => r.test(s.name)) || [
@@ -264,21 +314,25 @@ function logo(s) {
   return `<span class="logo" style="background:${bg};color:${fg}">${mark?.path ? `<svg viewBox="0 0 24 24" width="23" height="23" fill="currentColor"><path d="${mark.path}"/></svg>` : mark ? icon(mark, 22) : esc(Array.from(s.name)[0].toUpperCase())}</span>`;
 }
 const dueLabel = (d) =>
-  d === today ? "Сегодня" : d === addDays(today, 1) ? "Завтра" : short(d);
+  d === today
+    ? t("Сегодня", "Today")
+    : d === addDays(today, 1)
+      ? t("Завтра", "Tomorrow")
+      : short(d);
 const trial = (e) => e.s.trial && e.s.start === e.d;
 function row(e) {
   const { s, d, status, amount } = e;
   const badge =
     status === "paid"
-      ? "Оплачен"
+      ? t("Оплачен", "Paid")
       : status === "skip"
-        ? "Пропущен"
+        ? t("Пропущен", "Skipped")
         : d < today
-          ? short(d) + " · долг"
+          ? short(d) + t(" · долг", " · late")
           : dueLabel(d);
   return btn(
     "entry:" + s.id + ":" + d,
-    `${logo(s)}<span class="grow"><b>${esc(s.name)}</b><small>${trial(e) ? "Конец пробного периода" : s.cat}</small></span><span class="stamp ${status === "paid" ? "good" : status === "skip" ? "" : d < today ? "late" : d === today ? "now" : ""}">${badge}</span><b class="amount">${money(amount, s.currency)}</b>${icon(ChevronRight, 16)}`,
+    `${logo(s)}<span class="grow"><b>${esc(s.name)}</b><small>${trial(e) ? t("Конец пробного периода", "Trial ends") : category(s.cat)}</small></span><span class="stamp ${status === "paid" ? "good" : status === "skip" ? "" : d < today ? "late" : d === today ? "now" : ""}">${badge}</span><b class="amount">${money(amount, s.currency)}</b>${icon(ChevronRight, 16)}`,
     "row",
   );
 }
@@ -292,7 +346,7 @@ function empty(t) {
   );
 }
 function picker() {
-  return `<div class="picker">${ib("prev", ChevronLeft, "Предыдущий месяц")}${btn("today", monthName(m), "", "К текущему месяцу")}${ib("next", ChevronRight, "Следующий месяц")}</div>`;
+  return `<div class="picker">${ib("prev", ChevronLeft, t("Предыдущий месяц", "Previous month"))}${btn("today", monthName(m), "", t("К текущему месяцу", "Current month"))}${ib("next", ChevronRight, t("Следующий месяц", "Next month"))}</div>`;
 }
 function wave() {
   return `<svg aria-hidden="true" class="wave" viewBox="0 0 410 190" preserveAspectRatio="none"><defs><linearGradient id="wave"><stop stop-color="#aa9aff" stop-opacity="0"/><stop offset=".52" stop-color="#d5cdff"/><stop offset="1" stop-color="#bcb0ff"/></linearGradient></defs>${Array.from({ length: 42 }, (_, i) => `<path d="M-20 ${70 + i * 2.9} C120 ${230 - i * 3.1} 139 ${-90 + i * 5} 260 ${53 + i * 2.1} S390 ${117 - i * 4} 450 ${-25 + i * 2}" stroke="url(#wave)" stroke-width=".85" fill="none" opacity="${0.78 - i * 0.012}"/>`).join("")}</svg>`;
@@ -300,14 +354,16 @@ function wave() {
 function hero(rows) {
   const { total, paid, due } = totals(rows),
     pct = total ? Math.round((paid * 100) / total) : 0;
-  return `<section class="hero">${wave()}<div class="hint">${icon(Wallet)} К оплате за месяц</div><strong>${money(due)}</strong><div class="progress-label"><span>Оплачено ${pct}%</span><span>${rows.filter((e) => e.status === "paid").length} из ${rows.filter((e) => e.status !== "skip").length} платежей</span></div><div class="track"><div style="width:${pct}%"></div></div><div class="split"><span>Уже оплачено <b>${money(paid)}</b></span><span>Всего за месяц <b>${money(total)}</b></span></div></section>`;
+  return `<section class="hero">${wave()}<div class="hint">${icon(Wallet)} ${t("К оплате за месяц", "Left to pay this month")}</div><strong>${money(due)}</strong><div class="progress-label"><span>${t("Оплачено", "Paid")} ${pct}%</span><span>${rows.filter((e) => e.status === "paid").length} ${t("из", "of")} ${rows.filter((e) => e.status !== "skip").length} ${t("платежей", rows.filter((e) => e.status !== "skip").length === 1 ? "payment" : "payments")}</span></div><div class="track"><div style="width:${pct}%"></div></div><div class="split"><span>${t("Уже оплачено", "Already paid")} <b>${money(paid)}</b></span><span>${t("Всего за месяц", "Monthly total")} <b>${money(total)}</b></span></div></section>`;
 }
 function breakdown(rows, byCard = false) {
   const total = totals(rows).total,
     groups = new Map();
   for (const e of rows)
     if (e.status !== "skip") {
-      const title = byCard ? e.s.account || "Без счёта" : e.s.cat;
+      const title = byCard
+        ? e.s.account || t("Без счёта", "No account")
+        : e.s.cat;
       groups.set(title, (groups.get(title) || 0) + e.amount);
     }
   let offset = 0;
@@ -320,10 +376,10 @@ function breakdown(rows, byCard = false) {
       offset += p;
       return {
         ring,
-        line: `<div class="legend"><i style="background:${color}"></i><span>${esc(label)}</span><b>${money(v)}</b></div>`,
+        line: `<div class="legend"><i style="background:${color}"></i><span>${esc(byCard ? label : category(label))}</span><b>${money(v)}</b></div>`,
       };
     });
-  return `<section><div class="title"><h2>${byCard ? "По счетам" : "По категориям"}</h2>${page === 0 ? ib("page:3", ArrowUpRight, "Открыть аналитику") : ""}</div>${total ? `<div class="chart"><div class="donut"><svg viewBox="0 0 120 120">${segments.map((x) => x.ring).join("")}</svg><div><b>${rows.filter((e) => e.status !== "skip").length}</b><small>Платежи</small></div></div><div class="legends">${segments.map((x) => x.line).join("")}</div></div>` : empty("Нет платежей за месяц")}</section>`;
+  return `<section><div class="title"><h2>${byCard ? t("По счетам", "By account") : t("По категориям", "By category")}</h2>${page === 0 ? ib("page:3", ArrowUpRight, t("Открыть аналитику", "Open insights")) : ""}</div>${total ? `<div class="chart"><div class="donut"><svg viewBox="0 0 120 120">${segments.map((x) => x.ring).join("")}</svg><div><b>${rows.filter((e) => e.status !== "skip").length}</b><small>${t("Платежи", "Payments")}</small></div></div><div class="legends">${segments.map((x) => x.line).join("")}</div></div>` : empty(t("Нет платежей за месяц", "No payments this month"))}</section>`;
 }
 function calendar(rows, full = false) {
   let days = "";
@@ -345,15 +401,15 @@ function calendar(rows, full = false) {
       short(d) + " · " + money(totals(dayRows).total),
     );
   }
-  return `<section><div class="title"><h2>${full ? monthName(m) : "Календарь"}</h2>${full ? ib("ics", CalendarPlus, "В календарь устройства") : ib("page:2", ArrowUpRight, "Открыть календарь")}</div><div class="days">${["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"].map((x) => "<small>" + x + "</small>").join("")}${days}</div></section>`;
+  return `<section><div class="title"><h2>${full ? monthName(m) : t("Календарь", "Calendar")}</h2>${full ? ib("ics", CalendarPlus, t("В календарь устройства", "Add to device calendar")) : ib("page:2", ArrowUpRight, t("Открыть календарь", "Open calendar"))}</div><div class="days">${[t("Пн", "Mon"), t("Вт", "Tue"), t("Ср", "Wed"), t("Чт", "Thu"), t("Пт", "Fri"), t("Сб", "Sat"), t("Вс", "Sun")].map((x) => "<small>" + x + "</small>").join("")}${days}</div></section>`;
 }
 function overview(rows) {
   const pending = rows.filter((e) => e.status === "due");
-  return `<div class="grid">${hero(rows)}${breakdown(rows)}<section class="upcoming"><div class="title"><h2>Ближайшие платежи</h2>${btn("page:2", "Все " + icon(ArrowRight, 16), "link")}</div>${pending.slice(0, 6).map(row).join("") || empty(rows.length ? "Всё закрыто за этот месяц" : "Добавьте первый платёж")}</section>${calendar(rows)}</div>`;
+  return `<div class="grid">${hero(rows)}${breakdown(rows)}<section class="upcoming"><div class="title"><h2>${t("Ближайшие платежи", "Upcoming payments")}</h2>${btn("page:2", t("Все ", "View all ") + icon(ArrowRight, 16), "link")}</div>${pending.slice(0, 6).map(row).join("") || empty(rows.length ? t("Всё закрыто за этот месяц", "All settled this month") : t("Добавьте первый платёж", "Add your first payment"))}</section>${calendar(rows)}</div>`;
 }
 function calendarPage(rows) {
   const filtered = selected ? rows.filter((e) => e.d === selected) : rows;
-  return `<div class="grid cal"><section><div class="title"><h2>${selected ? short(selected) : "Все платежи"}</h2>${selected ? btn("all", "Весь месяц", "link") : ""}</div>${filtered.map(row).join("") || empty("Нет платежей")}</section>${calendar(rows, true)}</div>`;
+  return `<div class="grid cal"><section><div class="title"><h2>${selected ? short(selected) : t("Все платежи", "All payments")}</h2>${selected ? btn("all", t("Весь месяц", "Full month"), "link") : ""}</div>${filtered.map(row).join("") || empty(t("Нет платежей", "No payments"))}</section>${calendar(rows, true)}</div>`;
 }
 function subs() {
   const data = list.filter(
@@ -369,11 +425,11 @@ function subs() {
         const d = next(s, s.start);
         return btn(
           "info:" + s.id,
-          `${logo(s)}<span class="grow"><b>${esc(s.name)}</b><small>${cycle(s)}</small></span><span class="stamp">${d ? short(d) + " " + d.slice(0, 4) : "Завершено"}</span><b class="amount">${money(s.amount)}</b>${icon(ChevronRight, 16)}`,
+          `${logo(s)}<span class="grow"><b>${esc(s.name)}</b><small>${cycle(s)}</small></span><span class="stamp">${d ? short(d) + " " + d.slice(0, 4) : t("Завершено", "Ended")}</span><b class="amount">${money(s.amount)}</b>${icon(ChevronRight, 16)}`,
           "row",
         );
       })
-      .join("") || empty("Нет подходящих записей")
+      .join("") || empty(t("Нет подходящих записей", "No matching entries"))
   );
 }
 function analytics(rows, series) {
@@ -383,7 +439,7 @@ function analytics(rows, series) {
     return [a, totals(year.filter((e) => month(e.d) === a)).total];
   });
   const max = Math.max(1, ...amounts.map((x) => x[1]));
-  return `<div class="grid stats">${breakdown(rows)}${breakdown(rows, true)}<section class="annual"><h2>План на 12 месяцев · ${money(totals(year).total)}</h2><p>Суммы по датам списаний с учётом отмеченных оплат, без пропущенных платежей.</p>${amounts.map(([a, v]) => btn("month:" + a, `<span>${monthName(a)}</span><div class="bar"><div style="width:${(100 * v) / max}%"></div></div><b>${money(v)}</b>`, "monthly")).join("")}</section></div>`;
+  return `<div class="grid stats">${breakdown(rows)}${breakdown(rows, true)}<section class="annual"><h2>${t("План на 12 месяцев", "12-month plan")} · ${money(totals(year).total)}</h2><p>${t("Суммы по датам списаний с учётом отмеченных оплат, без пропущенных платежей.", "Totals follow the scheduled dates and include confirmed amounts. Skipped payments are excluded.")}</p>${amounts.map(([a, v]) => btn("month:" + a, `<span>${monthName(a)}</span><div class="bar"><div style="width:${(100 * v) / max}%"></div></div><b>${money(v)}</b>`, "monthly")).join("")}</section></div>`;
 }
 function alerts() {
   const due = [];
@@ -395,19 +451,29 @@ function alerts() {
   return due.sort((a, b) => a.d.localeCompare(b.d));
 }
 function render() {
+  const nav = navigation();
+  document.documentElement.lang = lang;
+  document.title = t("Ритм — мои подписки", "Rhythm — My Subscriptions");
+  const manifest = $("link[rel=manifest]");
+  if (manifest)
+    manifest.setAttribute(
+      "href",
+      t("manifest.webmanifest", "manifest.en.webmanifest"),
+    );
+
   const cs = [...new Set(list.map((s) => s.currency))];
   if (cs.length && !cs.includes(currency)) currency = cs[0];
   const series = list.filter((s) => s.currency === currency);
   const rows = events(series, m, last(m));
   const notices = alerts();
   $("header").innerHTML =
-    `<div class="wrap">${btn("page:0", '<span class="mark">' + icon(Activity, 26) + '</span><span class="brand-name">Ритм<span class="tagline"><span class="dash"> — </span>мои подписки</span></span>', "brand", "Ритм — мои подписки" )}<nav>${nav.map((t, i) => btn("page:" + i, icon([LayoutDashboard, Layers, CalendarDays, ChartPie][i], 18) + t, page === i ? "active" : "")).join("")}</nav><div class="actions">${demo ? btn("start", "Демо · Начать", "demo") : ""}${ib("alerts", Bell, "Напоминания", notices.length ? "dot" : "")}${ib("settings", Settings, "Настройки")}</div></div>`;
+    `<div class="wrap">${btn("page:0", '<span class="mark">' + icon(Activity, 26) + t('</span><span class="brand-name">Ритм<span class="tagline"><span class="dash"> — </span>мои подписки</span></span>', '</span><span class="brand-name">Rhythm<span class="tagline"><span class="dash"> — </span>My Subscriptions</span></span>'), "brand", t("Ритм — мои подписки", "Rhythm — My Subscriptions"))}<nav>${nav.map((t, i) => btn("page:" + i, icon([LayoutDashboard, Layers, CalendarDays, ChartPie][i], 18) + t, page === i ? "active" : "")).join("")}</nav><div class="actions">${btn("language", t("EN", "RU"), "language", t("Switch to English", "Переключить на русский"))}${demo ? btn("start", t("Демо · Начать", "Demo · Start"), "demo") : ""}${ib("alerts", Bell, t("Напоминания", "Reminders"), notices.length ? "dot" : "")}${ib("settings", Settings, t("Настройки", "Settings"))}</div></div>`;
   const overdue =
     page === 0 &&
     m === month(today) &&
     notices.some((e) => e.d < m && e.s.currency === currency);
   $("main").innerHTML =
-    `<div class="top"><h1>${nav[page]}</h1>${page !== 1 ? picker() : ""}<div class="right">${cs.length > 1 ? '<select aria-label="Валюта" id="currency">' + options(cs, currency) + "</select>" : ""}${btn("add", icon(Plus, 20) + "Добавить", "primary")}</div></div>${overdue ? btn("overdue", icon(AlertCircle) + "Есть неоплаченные счета за прошлые месяцы " + icon(ArrowRight), "warning") : ""}${page === 0 ? overview(rows) : page === 1 ? `<section><div class="tools"><input type="search" id="search" placeholder="Поиск по названию" aria-label="Поиск" value="${esc(query)}"><select id="filter" aria-label="Статус">${options({ all: "Все записи", active: "Активные", ended: "Завершённые" }, filter)}</select></div><div id="results">${subs()}</div></section>` : page === 2 ? calendarPage(rows) : analytics(rows, series)}<footer>${demo ? "Демонстрационные данные · " + btn("start", "Перейти к своим платежам", "link") : "Данные хранятся в этом браузере · " + btn("backup", "Скачать копию", "link")}</footer>`;
+    `<div class="top"><h1>${nav[page]}</h1>${page !== 1 ? picker() : ""}<div class="right">${cs.length > 1 ? t('<select aria-label="Валюта" id="currency">', '<select aria-label="Currency" id="currency">') + options(cs, currency) + "</select>" : ""}${btn("add", icon(Plus, 20) + t("Добавить", "Add"), "primary")}</div></div>${overdue ? btn("overdue", icon(AlertCircle) + t("Есть неоплаченные счета за прошлые месяцы ", "Some bills from earlier months are still unpaid ") + icon(ArrowRight), "warning") : ""}${page === 0 ? overview(rows) : page === 1 ? `<section><div class="tools"><input type="search" id="search" placeholder="${t("Поиск по названию", "Search by name")}" aria-label="${t("Поиск", "Search")}" value="${esc(query)}"><select id="filter" aria-label="${t("Статус", "Status")}">${options({ all: t("Все записи", "All entries"), active: t("Активные", "Active"), ended: t("Завершённые", "Ended") }, filter)}</select></div><div id="results">${subs()}</div></section>` : page === 2 ? calendarPage(rows) : analytics(rows, series)}<footer>${demo ? t("Демонстрационные данные · ", "Sample data · ") + btn("start", t("Перейти к своим платежам", "Start tracking your payments"), "link") : t("Данные хранятся в этом браузере · ", "Data stays in this browser · ") + btn("backup", t("Скачать копию", "Download backup"), "link")}<br><a href="https://github.com/Chundaev/rhythm-payments" target="_blank" rel="noopener noreferrer">GitHub</a> · <a href="https://github.com/Chundaev/rhythm-payments/issues/new/choose" target="_blank" rel="noopener noreferrer">${t("Сообщить об ошибке", "Report an issue")}</a></footer>`;
 }
 
 function options(obj, val) {
@@ -420,7 +486,7 @@ function options(obj, val) {
 }
 function modal(title, body, submit) {
   dialog.innerHTML =
-    `<div class="title"><h2>${esc(title)}</h2>${ib("close", X, "Закрыть")}</div>` +
+    `<div class="title"><h2>${esc(title)}</h2>${ib("close", X, t("Закрыть", "Close"))}</div>` +
     (submit
       ? "<form>" + body + '<p class="error" role="alert"></p></form>'
       : body);
@@ -442,7 +508,7 @@ function confirmBox(title, body, action, cb, danger = false) {
     "<p>" +
       esc(body) +
       '</p><div class="buttons">' +
-      btn("close", "Назад", "soft") +
+      btn("close", t("Назад", "Back"), "soft") +
       '<button class="' +
       (danger ? "danger" : "primary") +
       '">' +
@@ -455,7 +521,9 @@ const field = (label, content, cls = "") =>
   '<label class="' + cls + '">' + label + content + "</label>";
 function price(value) {
   return (
-    '<input name="price" inputmode="decimal" placeholder="0,00" required maxlength="11" value="' +
+    '<input name="price" inputmode="decimal" placeholder="' +
+    t("0,00", "0.00") +
+    '" required maxlength="11" value="' +
     (value ? value / 100 : "") +
     '">'
   );
@@ -477,31 +545,36 @@ function edit(s) {
     cat: cats[1],
     trial: false,
   };
-  const custom = !periods[init.unit + init.step];
+  const custom = !periods()[init.unit + init.step];
   modal(
-    s ? "Изменить платёж" : "Новый платёж",
+    s ? t("Изменить платёж", "Edit payment") : t("Новый платёж", "New payment"),
     `
- ${personal ? "<p>Это будет ваш первый платёж. Примеры исчезнут из обзора.</p>" : ""}
+ ${personal ? t("<p>Это будет ваш первый платёж. Примеры исчезнут из обзора.</p>", "<p>Saving your first payment will remove the sample data.</p>") : ""}
  <div class="fields">
- ${field("Название", '<input required maxlength="80" name="name" placeholder="Например, Netflix или интернет" value="' + esc(init.name) + '">', "wide")}
- ${field("Сумма", price(init.amount))}
- ${field("Валюта", '<select name="currency" ' + (locked ? "disabled" : "") + ">" + options(currencies, init.currency) + "</select>")}
- ${field("Периодичность", '<select name="cycle" ' + (locked ? "disabled" : "") + ">" + options({ ...periods, custom: "Свой интервал" }, custom ? "custom" : init.unit + init.step) + "</select>")}
- ${field("Первое списание", '<input required type="date" min="1900-01-01" max="2199-12-31" name="start" value="' + init.start + '" ' + (locked ? "disabled" : "") + ">")}
- <div class="wide fields" id="custom" ${custom ? "" : "hidden"}>${field("Интервал", '<input name="step" required type="number" value="' + init.step + '" min="1" max="365" ' + (locked ? "disabled" : "") + ">")}${field("Единицы", '<select name="unit" ' + (locked ? "disabled" : "") + ">" + options({ day: "Дни", month: "Месяцы" }, init.unit) + "</select>")}</div>
- ${field("Категория", '<select name="cat">' + options(cats, init.cat) + "</select>")}
- ${field("Напомнить", '<select name="remind">' + options({ 0: "В день оплаты", 1: "За день", 2: "За 2 дня", 3: "За 3 дня", 7: "За неделю", 14: "За 2 недели", 30: "За 30 дней" }, init.remind) + "</select>")}
- ${field("Счёт или карта", '<input name="account" maxlength="50" placeholder="Только название" value="' + esc(init.account) + '">')}
- ${field("Последний день", '<input name="end" type="date" min="1900-01-01" max="2199-12-31" value="' + init.end + '">')}
- <label class="wide check"><input type="checkbox" name="trial" ${init.trial ? "checked" : ""}>Первое списание после бесплатного периода</label>
- ${field("Заметка", '<input name="note" maxlength="400" value="' + esc(init.note) + '" placeholder="Тариф, как отменить или сменить план">', "wide")}
+ ${field(t("Название", "Name"), t('<input required maxlength="80" name="name" placeholder="Например, Netflix или интернет" value="', '<input required maxlength="80" name="name" placeholder="For example, Netflix or internet" value="') + esc(init.name) + '">', "wide")}
+ ${field(t("Сумма", "Amount"), price(init.amount))}
+ ${field(t("Валюта", "Currency"), '<select name="currency" ' + (locked ? "disabled" : "") + ">" + options(currencies, init.currency) + "</select>")}
+ ${field(t("Периодичность", "Repeat"), '<select name="cycle" ' + (locked ? "disabled" : "") + ">" + options({ ...periods(), custom: t("Свой интервал", "Custom interval") }, custom ? "custom" : init.unit + init.step) + "</select>")}
+ ${field(t("Первое списание", "First charge"), '<input required type="date" min="1900-01-01" max="2199-12-31" name="start" value="' + init.start + '" ' + (locked ? "disabled" : "") + ">")}
+ <div class="wide fields" id="custom" ${custom ? "" : "hidden"}>${field(t("Интервал", "Interval"), '<input name="step" required type="number" value="' + init.step + '" min="1" max="365" ' + (locked ? "disabled" : "") + ">")}${field(t("Единицы", "Unit"), '<select name="unit" ' + (locked ? "disabled" : "") + ">" + options({ day: t("Дни", "Days"), month: t("Месяцы", "Months") }, init.unit) + "</select>")}</div>
+ ${field(t("Категория", "Category"), '<select name="cat">' + options(Object.fromEntries(cats.map((c) => [c, category(c)])), init.cat) + "</select>")}
+ ${field(t("Напомнить", "Remind me"), '<select name="remind">' + options({ 0: t("В день оплаты", "On the due date"), 1: t("За день", "1 day before"), 2: t("За 2 дня", "2 days before"), 3: t("За 3 дня", "3 days before"), 7: t("За неделю", "1 week before"), 14: t("За 2 недели", "2 weeks before"), 30: t("За 30 дней", "30 days before") }, init.remind) + "</select>")}
+ ${field(t("Счёт или карта", "Account or card"), t('<input name="account" maxlength="50" placeholder="Только название" value="', '<input name="account" maxlength="50" placeholder="Nickname only" value="') + esc(init.account) + '">')}
+ ${field(t("Последний день", "Last day"), '<input name="end" type="date" min="1900-01-01" max="2199-12-31" value="' + init.end + '">')}
+ <label class="wide check"><input type="checkbox" name="trial" ${init.trial ? "checked" : ""}>${t("Первое списание после бесплатного периода", "First charge after a free trial")}</label>
+ ${field(t("Заметка", "Note"), '<input name="note" maxlength="400" value="' + esc(init.note) + t('" placeholder="Тариф, как отменить или сменить план">', '" placeholder="Plan or cancellation instructions">'), "wide")}
  </div>
- <p>${locked ? "Есть история. Для смены графика или валюты завершите запись и создайте новую. Цена изменится для всех неотмеченных платежей." : "Укажите ближайшее списание. Последний день включён, оставьте его пустым для бессрочной подписки."} Напоминания видны в приложении и доступны для экспорта в календарь.</p>
- <button class="primary block">Сохранить</button>`,
+ <p>${locked ? t("Есть история. Для смены графика или валюты завершите запись и создайте новую. Цена изменится для всех неотмеченных платежей.", "This schedule has a history. To change the frequency or currency, end it and add a new one. The new price applies to all unconfirmed payments.") : t("Укажите ближайшее списание. Последний день включён, оставьте его пустым для бессрочной подписки.", "Enter the next charge date. The last day is included. Leave it blank for ongoing subscriptions.")} ${t("Напоминания видны в приложении и доступны для экспорта в календарь.", "You can view reminders here or export them to your calendar.")}</p>
+ <button class="primary block">${t("Сохранить", "Save")}</button>`,
     (v) => {
       const amount = cents(v.price);
       if (!amount || !v.name.trim())
-        throw Error("Введите название и положительную сумму до 99 999 999,99.");
+        throw Error(
+          t(
+            "Введите название и положительную сумму до 99 999 999,99.",
+            "Enter a name and a positive amount up to 99,999,999.99.",
+          ),
+        );
       const unit = locked
         ? s.unit
         : v.cycle === "custom"
@@ -529,15 +602,25 @@ function edit(s) {
         log: s?.log || {},
       };
       if (item.end && item.end < item.start)
-        throw Error("Последний день раньше первого списания.");
+        throw Error(
+          t(
+            "Последний день раньше первого списания.",
+            "The last day must be on or after the first charge.",
+          ),
+        );
       if (item.end && Object.keys(item.log).some((d) => d > item.end))
-        throw Error("После этой даты уже есть отметки. Сначала отмените их.");
+        throw Error(
+          t(
+            "После этой даты уже есть отметки. Сначала отмените их.",
+            "Later payments have already been marked. Undo those changes first.",
+          ),
+        );
       const newList = s
         ? list.map((x) => (x.id === item.id ? item : x))
         : personal
           ? [item]
           : [...list, item];
-      validate({ version: 1, list: newList });
+      validate({ version: 1, list: newList }, lang);
       const commit = () => {
         currency = item.currency;
         if (personal) demo = false;
@@ -548,7 +631,7 @@ function edit(s) {
           filter = "all";
           if (personal) page = 0;
         }
-        save(newList, "Платёж сохранён");
+        save(newList, t("Платёж сохранён", "Payment saved"));
       };
       if (
         !s &&
@@ -560,9 +643,12 @@ function edit(s) {
         )
       )
         confirmBox(
-          "Возможный дубль",
-          "Есть действующая запись с таким названием. Добавить ещё одну?",
-          "Добавить",
+          t("Возможный дубль", "Possible duplicate"),
+          t(
+            "Есть действующая запись с таким названием. Добавить ещё одну?",
+            "There is an active entry with this name. Add another?",
+          ),
+          t("Добавить", "Add"),
           commit,
         );
       else commit();
@@ -576,19 +662,24 @@ function entry(s, d) {
     due = e.status === "due";
   modal(
     s.name,
-    `<div class="detail">${logo(s)}<div><b>${short(d)} ${d.slice(0, 4)} · ${cycle(s)}</b><small>${esc(s.account || s.cat)}</small></div></div>
- ${trial(e) ? "<p>Окончание пробного периода. Проверьте, хотите ли вы продлить подписку.</p>" : ""}
+    `<div class="detail">${logo(s)}<div><b>${short(d)} ${d.slice(0, 4)} · ${cycle(s)}</b><small>${esc(s.account || category(s.cat))}</small></div></div>
+ ${trial(e) ? t("<p>Окончание пробного периода. Проверьте, хотите ли вы продлить подписку.</p>", "<p>Your free trial ends on this date. Check whether you want to renew.</p>") : ""}
  ${s.note ? "<p>" + esc(s.note) + "</p>" : ""}
- ${due ? field("Сумма оплаты, " + s.currency, price(s.amount)) + '<p>Изменение суммы действует только на этот платёж. Оплата учитывается в месяце по графику.</p><button class="primary block">Отметить оплаченным</button>' + btn("skip:" + s.id + ":" + d, "Пропустить это списание", "soft block") : "<p>" + (e.status === "paid" ? "Оплачен · " + money(e.amount, s.currency) : "Пропущен") + "</p>" + btn("undo:" + s.id + ":" + d, icon(Undo2) + "Отменить отметку", "soft block")}
- ${btn("info:" + s.id, "Управление подпиской " + icon(ArrowRight, 16), "link block")}`,
+ ${due ? field(t("Сумма оплаты, ", "Amount paid, ") + s.currency, price(s.amount)) + t('<p>Изменение суммы действует только на этот платёж. Оплата учитывается в месяце по графику.</p><button class="primary block">Отметить оплаченным</button>', '<p>This change applies to one payment. It counts toward the month it was scheduled for.</p><button class="primary block">Mark as paid</button>') + btn("skip:" + s.id + ":" + d, t("Пропустить это списание", "Skip this payment"), "soft block") : "<p>" + (e.status === "paid" ? t("Оплачен · ", "Paid · ") + money(e.amount, s.currency) : t("Пропущен", "Skipped")) + "</p>" + btn("undo:" + s.id + ":" + d, icon(Undo2) + t("Отменить отметку", "Undo status"), "soft block")}
+ ${btn("info:" + s.id, t("Управление подпиской ", "Manage subscription ") + icon(ArrowRight, 16), "link block")}`,
     due
       ? (v) => {
           const amount = cents(v.price);
           if (!amount)
-            throw Error("Укажите положительную сумму с точностью до сотых.");
+            throw Error(
+              t(
+                "Укажите положительную сумму с точностью до сотых.",
+                "Enter a positive amount with up to two decimal places.",
+              ),
+            );
           update(
             { ...s, log: { ...s.log, [d]: { status: "paid", amount } } },
-            "Оплата отмечена",
+            t("Оплата отмечена", "Payment marked as paid"),
           );
         }
       : null,
@@ -599,13 +690,13 @@ function info(s) {
     history = Object.keys(s.log).sort().reverse();
   modal(
     s.name,
-    `<div class="detail">${logo(s)}<div><b>${money(s.amount, s.currency)} · ${cycle(s)}</b><small>${esc(s.cat)} · ${esc(s.account || "Без счёта")}</small></div></div>
- <p>С ${short(s.start)} ${s.start.slice(0, 4)}${s.end ? " по " + short(s.end) + " " + s.end.slice(0, 4) : ""}. Напоминание ${s.remind ? "за " + s.remind + " дн." : "в день оплаты"}</p><p>${esc(s.note)}</p>
- ${d ? btn("entry:" + s.id + ":" + d, "К оплате · " + short(d) + " " + d.slice(0, 4), "primary block") : ""}
- <div class="buttons">${btn("edit:" + s.id, icon(Pencil, 16) + "Изменить", "soft")}${ib("delete:" + s.id, Trash2, "Удалить с историей", "late")}</div>
- ${s.unit !== "once" && s.start <= today && (!s.end || s.end > today) && !history.some((day) => day > today) ? btn("stop:" + s.id, "Сегодня последний день", "soft block") : ""}
- <p>Чтобы прекратить начисления, укажите последний день в настройках платежа. Отменить саму подписку нужно у поставщика.</p>
- ${history.length ? "<h3>История по графику</h3>" + history.map((day) => btn("entry:" + s.id + ":" + day, short(day) + " " + day.slice(0, 4) + " · " + (s.log[day].status === "skip" ? "Пропущен" : money(s.log[day].amount, s.currency)), "soft block")).join("") : ""}`,
+    `<div class="detail">${logo(s)}<div><b>${money(s.amount, s.currency)} · ${cycle(s)}</b><small>${esc(category(s.cat))} · ${esc(s.account || t("Без счёта", "No account"))}</small></div></div>
+ <p>${t("С", "From")} ${short(s.start)} ${s.start.slice(0, 4)}${s.end ? t(" по ", " through ") + short(s.end) + " " + s.end.slice(0, 4) : ""}. ${t("Напоминание", "Reminder")} ${s.remind ? t("за " + s.remind + " дн.", s.remind + (s.remind === 1 ? " day before" : " days before")) : t("в день оплаты", "on the due date")}</p><p>${esc(s.note)}</p>
+ ${d ? btn("entry:" + s.id + ":" + d, t("К оплате · ", "Due · ") + short(d) + " " + d.slice(0, 4), "primary block") : ""}
+ <div class="buttons">${btn("edit:" + s.id, icon(Pencil, 16) + t("Изменить", "Edit"), "soft")}${ib("delete:" + s.id, Trash2, t("Удалить с историей", "Delete with history"), "late")}</div>
+ ${s.unit !== "once" && s.start <= today && (!s.end || s.end > today) && !history.some((day) => day > today) ? btn("stop:" + s.id, t("Сегодня последний день", "End after today"), "soft block") : ""}
+ <p>${t("Чтобы прекратить начисления, укажите последний день в настройках платежа. Отменить саму подписку нужно у поставщика.", "To stop future charges in the plan, set the last day in the payment settings. Cancel the actual subscription with your provider.")}</p>
+ ${history.length ? t("<h3>История по графику</h3>", "<h3>Payment history</h3>") + history.map((day) => btn("entry:" + s.id + ":" + day, short(day) + " " + day.slice(0, 4) + " · " + (s.log[day].status === "skip" ? t("Пропущен", "Skipped") : money(s.log[day].amount, s.currency)), "soft block")).join("") : ""}`,
   );
 }
 function download(name, data, type) {
@@ -617,14 +708,14 @@ function download(name, data, type) {
 }
 function settings() {
   modal(
-    "Настройки",
-    `<p>${demo ? "Деморежим. Изменения примеров временные." : "Данные хранятся только в этом браузере. Очистка данных сайта удалит записи. Сохраняйте копии в безопасном месте."}</p>
- ${demo ? btn("start", "Начать со своими платежами", "primary block") : btn("backup", icon(Download) + "Скачать копию JSON", "soft block")}
+    t("Настройки", "Settings"),
+    `<p>${demo ? t("Деморежим. Изменения примеров временные.", "Demo mode. Changes to samples are temporary.") : t("Данные хранятся только в этом браузере. Очистка данных сайта удалит записи. Сохраняйте копии в безопасном месте.", "Data is stored only in this browser. Clearing site data removes your records. Keep backups in a safe place.")}</p>
+ ${demo ? btn("start", t("Начать со своими платежами", "Start tracking my payments"), "primary block") : btn("backup", icon(Download) + t("Скачать копию JSON", "Download backup JSON"), "soft block")}
  <input id="file" type="file" accept=".json" hidden>
- ${btn("import", icon(Upload) + "Восстановить из копии", "soft block")}
- ${btn("ics", icon(CalendarPlus) + "Экспорт в календарь", "soft block")}
- ${btn("theme", document.body.classList.contains("dark") ? icon(Sun) + "Светлая тема" : icon(Moon) + "Тёмная тема", "soft block")}
- <p>Ритм не подключён к банку. Суммы группируются по валютам и плановым датам. Просроченные платежи остаются в своём месяце до ручной отметки.</p>`,
+ ${btn("import", icon(Upload) + t("Восстановить из копии", "Restore from backup"), "soft block")}
+ ${btn("ics", icon(CalendarPlus) + t("Экспорт в календарь", "Export to calendar"), "soft block")}
+ ${btn("theme", document.body.classList.contains("dark") ? icon(Sun) + t("Светлая тема", "Light mode") : icon(Moon) + t("Тёмная тема", "Dark mode"), "soft block")}
+ <p>${t("Ритм не подключён к банку. Суммы группируются по валютам и плановым датам. Просроченные платежи остаются в своём месяце до ручной отметки.", "Rhythm has no bank connection. Totals are grouped by currency and scheduled date. Overdue bills stay in their original month until you mark them.")}</p>`,
   );
   $("#file").onchange = async (e) => {
     const file = e.target.files[0];
@@ -633,20 +724,26 @@ function settings() {
       if (file.size > 5000000) throw Error();
       const items = validate(JSON.parse(await file.text()));
       confirmBox(
-        "Восстановить данные?",
-        "Записей в копии — " +
+        t("Восстановить данные?", "Restore data?"),
+        t("Записей в копии — ", "Entries in backup — ") +
           items.length +
-          ". Текущие записи будут заменены.",
-        "Восстановить",
+          t(
+            ". Текущие записи будут заменены.",
+            ". Current records will be replaced.",
+          ),
+        t("Восстановить", "Restore"),
         () => {
           demo = false;
-          save(items, "Данные восстановлены");
+          save(items, t("Данные восстановлены", "Data restored"));
         },
       );
     } catch {
       modal(
-        "Копия не открылась",
-        "<p>Нужен корректный файл Ритма в формате JSON до 5 МБ. Ваши данные не менялись.</p>",
+        t("Копия не открылась", "Cannot open backup"),
+        t(
+          "<p>Нужен корректный файл Ритма в формате JSON до 5 МБ. Ваши данные не менялись.</p>",
+          "<p>Choose a valid Rhythm backup in JSON up to 5 MB. Your data is unchanged.</p>",
+        ),
       );
     }
   };
@@ -664,6 +761,32 @@ document.addEventListener("click", (e) => {
   const [a, id, d] = target.dataset.a.split(":");
   const s = list.find((x) => x.id === id);
   switch (a) {
+    case "language": {
+      lang = t("en", "ru");
+      if (demo) {
+        list.forEach((s) => {
+          const demoLabels = [
+            ["Домашний интернет", "Home internet"],
+            ["Мобильная связь", "Mobile plan"],
+            ["Основная", "Main card"],
+            ["Для подписок", "Subscriptions"],
+          ];
+          for (const [ru, en] of demoLabels) {
+            if (s.name === t(en, ru)) s.name = t(ru, en);
+            if (s.account === t(en, ru)) s.account = t(ru, en);
+          }
+        });
+      }
+      try {
+        localStorage.setItem(languageKey, lang);
+      } catch {
+        toast(
+          t("Выбор языка не сохранён", "Language preference was not saved"),
+        );
+      }
+      render();
+      break;
+    }
     case "close":
       dialog.close();
       break;
@@ -709,34 +832,41 @@ document.addEventListener("click", (e) => {
     case "skip":
       update(
         { ...s, log: { ...s.log, [d]: { status: "skip", amount: s.amount } } },
-        "Платёж пропущен",
+        t("Платёж пропущен", "Payment skipped"),
       );
       break;
     case "undo": {
       const log = { ...s.log };
       delete log[d];
-      update({ ...s, log }, "Отметка снята");
+      update({ ...s, log }, t("Отметка снята", "Status reset"));
       break;
     }
     case "stop":
       confirmBox(
-        "Завершить подписку?",
-        "Списания после сегодняшнего дня исчезнут из плана. Сегодняшний платёж можно пропустить отдельно. Чтобы отменить услугу, обратитесь к поставщику.",
-        "Завершить",
-        () => update({ ...s, end: today }, "График завершён"),
+        t("Завершить подписку?", "End subscription?"),
+        t(
+          "Списания после сегодняшнего дня исчезнут из плана. Сегодняшний платёж можно пропустить отдельно. Чтобы отменить услугу, обратитесь к поставщику.",
+          "Charges after today will disappear from your plan. You can skip today's payment separately. Cancel the service with your provider.",
+        ),
+        t("Завершить", "End schedule"),
+        () =>
+          update({ ...s, end: today }, t("График завершён", "Schedule ended")),
       );
       break;
     case "delete":
       confirmBox(
-        "Удалить запись?",
-        "Будет удалена вся история «" +
+        t("Удалить запись?", "Delete entry?"),
+        t(
+          "Будет удалена вся история «",
+          "This will delete the entire payment history for «",
+        ) +
           s.name +
-          "». Это действие нельзя отменить.",
-        "Удалить",
+          t("». Это действие нельзя отменить.", "». You cannot undo this."),
+        t("Удалить", "Delete"),
         () =>
           save(
             list.filter((x) => x !== s),
-            "Запись удалена",
+            t("Запись удалена", "Entry deleted"),
           ),
         true,
       );
@@ -759,7 +889,13 @@ document.addEventListener("click", (e) => {
       page = 0;
       query = "";
       filter = "all";
-      save([], "Теперь можно добавить свои платежи");
+      save(
+        [],
+        t(
+          "Теперь можно добавить свои платежи",
+          "You can now add your payments",
+        ),
+      );
       break;
     case "backup":
       download(
@@ -778,14 +914,19 @@ document.addEventListener("click", (e) => {
           a === "alerts" || (x.d < month(today) && x.s.currency === currency),
       );
       modal(
-        "Напоминания",
-        "<p>Первое неоплаченное списание каждой подписки с учётом срока напоминания. Для уведомлений вне приложения перенесите события в календарь.</p>" +
+        t("Напоминания", "Reminders"),
+        t(
+          "<p>Первое неоплаченное списание каждой подписки с учётом срока напоминания. Для уведомлений вне приложения перенесите события в календарь.</p>",
+          "<p>The first unpaid charge for each subscription appears here when its reminder is due. Export to your calendar for alerts outside the app.</p>",
+        ) +
           btn(
             "ics",
-            icon(CalendarPlus) + "В календарь устройства",
+            icon(CalendarPlus) +
+              t("В календарь устройства", "Add to device calendar"),
             "soft block",
           ) +
-          (items.map(row).join("") || empty("Нет срочных платежей")),
+          (items.map(row).join("") ||
+            empty(t("Нет срочных платежей", "No reminders due"))),
       );
       break;
     }
@@ -797,19 +938,25 @@ document.addEventListener("click", (e) => {
       ).filter((e) => e.status === "due");
       if (!items.length) {
         modal(
-          "Экспорт",
-          "<p>В ближайшие 12 месяцев нет предстоящих платежей.</p>",
+          t("Экспорт", "Export"),
+          t(
+            "<p>В ближайшие 12 месяцев нет предстоящих платежей.</p>",
+            "<p>No payments scheduled in the next 12 months.</p>",
+          ),
         );
         break;
       }
       confirmBox(
-        "Календарь на 12 месяцев",
-        "Событий — " +
+        t("Календарь на 12 месяцев", "12-month calendar"),
+        t("Событий — ", "Events — ") +
           items.length +
-          ". Файл ICS содержит названия и суммы. Напоминания на 09:00 по Москве зависят от календаря. Это разовая копия. Импортируйте в отдельный календарь и заменяйте его после изменений, чтобы избежать дублей.",
-        "Скачать ICS",
+          t(
+            ". Файл ICS содержит названия и суммы. Напоминания на 09:00 по Москве зависят от календаря. Это разовая копия. Импортируйте в отдельный календарь и заменяйте его после изменений, чтобы избежать дублей.",
+            ". The ICS file includes names and amounts. Alerts at 06:00 UTC depend on your calendar. Import this snapshot into a separate calendar and replace it after edits to avoid duplicates.",
+          ),
+        t("Скачать ICS", "Download ICS"),
         () => {
-          download("rhythm.ics", calendarFile(items), "text/calendar");
+          download("rhythm.ics", calendarFile(items, lang), "text/calendar");
           dialog.close();
         },
       );
@@ -838,7 +985,9 @@ window.addEventListener("storage", (e) => {
     dialog.close();
     load();
     render();
-    toast("Данные обновлены из другой вкладки");
+    toast(
+      t("Данные обновлены из другой вкладки", "Data updated from another tab"),
+    );
   }
 });
 setInterval(() => {
@@ -857,4 +1006,6 @@ if (
 )
   navigator.serviceWorker
     .register("./sw.js")
-    .catch(() => toast("Офлайн-режим недоступен"));
+    .catch(() =>
+      toast(t("Офлайн-режим недоступен", "Offline mode unavailable")),
+    );

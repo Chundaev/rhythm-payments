@@ -91,3 +91,26 @@ test("ICS exports only unpaid, with advance alarm", () => {
   assert.match(file, /20270328T060000Z/);
   assert.match(file, /DATE:20270331/);
 });
+test("an English UI accepts Russian v1 category IDs without modifying the backup", () => {
+  const data = {
+    version: 1,
+    list: [{ ...s, name: "Личный счёт", account: "Дом" }],
+  };
+  const snapshot = JSON.stringify(data);
+  assert.equal(validate(data, "en")[0].cat, "Сервисы");
+  assert.equal(JSON.stringify(data), snapshot);
+  assert.throws(
+    () => validate({ version: 1, list: [{ ...s, start: "2027-02-29" }] }, "en"),
+    /Check payment/,
+  );
+});
+test("trial alerts use the requested language and retain user text", () => {
+  const rows = events([{ ...s, name: "Личный счёт" }], s.start, s.start);
+  const file = calendarFile(rows, "en");
+  assert.match(file, /SUMMARY:Trial ends · Личный счёт/);
+  assert.match(
+    calendarFile(rows),
+    /SUMMARY:Конец пробного периода · Личный счёт/,
+  );
+  assert.doesNotMatch(file, /Конец пробного периода/);
+});

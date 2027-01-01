@@ -32,7 +32,7 @@ const font = ["latin", "cyrillic"]
       "}",
   )
   .join("");
-const html = `<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#7051ee"><meta name="description" content="Планируйте подписки и регулярные платежи, отмечайте оплату и смотрите расходы на год. Без регистрации и подключения банка."><title>Ритм — мои подписки</title><link rel="icon" href="data:image/svg+xml,${encodeURIComponent(read("icon.svg", "utf8"))}"><link rel="manifest" href="manifest.webmanifest"><style>${font}${read("style.css")}</style></head><body><header></header><main></main><dialog></dialog><div id="toast" role="status"></div><script>${js}</script></body></html>`;
+const html = `<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#7051ee"><meta name="description" content="Планируйте подписки и регулярные платежи, отмечайте оплату и смотрите расходы на год. Track subscriptions and recurring bills without a bank connection."><title>Ритм — мои подписки</title><link rel="icon" href="data:image/svg+xml,${encodeURIComponent(read("icon.svg", "utf8"))}"><link rel="manifest" href="manifest.webmanifest"><style>${font}${read("style.css")}</style></head><body><header></header><main></main><dialog></dialog><div id="toast" role="status"></div><script>${js}</script></body></html>`;
 const notices =
   read("LICENSE", "utf8") + "\n" + read("THIRD-PARTY.txt", "utf8");
 const withLicense = html.replace(
@@ -47,11 +47,25 @@ write(
   "dist/Rhythm.html",
   withLicense.replace('<link rel="manifest" href="manifest.webmanifest">', ""),
 );
+const manifest = JSON.parse(read("manifest.webmanifest", "utf8"));
+const enManifest = {
+  ...manifest,
+  name: "Rhythm — My Subscriptions",
+  short_name: "Rhythm",
+  lang: "en",
+};
+write("dist/manifest.en.webmanifest", JSON.stringify(enManifest));
 const files = ["manifest.webmanifest", "small.png", "icon.png"];
 for (const f of files) copyFileSync(f, "dist/" + f);
+files.push("manifest.en.webmanifest");
 const key =
   "rhythm-" +
-  createHash("sha256").update(withLicense).digest("hex").slice(0, 12);
+  createHash("sha256")
+    .update(withLicense)
+    .update(JSON.stringify(manifest))
+    .update(JSON.stringify(enManifest))
+    .digest("hex")
+    .slice(0, 12);
 write(
   "dist/sw.js",
   `const key='${key}';
