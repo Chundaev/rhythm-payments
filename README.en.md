@@ -1,8 +1,10 @@
 # Rhythm — My Subscriptions
 
-**What do I owe before payday, and how much could I save by changing plans?** Compare a full year of actual billing dates in ChatGPT or Codex. Track payments and export calendar reminders in an offline-first web app. No Rhythm account or bank access required. The interface supports English and Russian.
+**Rhythm is a free, open-source app for tracking subscriptions and recurring bills.** All web app features are free. No account or bank connection required.
 
-[**Open demo**](https://rhythm-payments.chundaev.chatgpt.site/) · [**Install the skill**](SKILL-INSTALL.md#english) · [Skill ZIP](https://raw.githubusercontent.com/Chundaev/rhythm-payments/skill-v1.1.0/downloads/rhythm-payments.zip) · [Русская версия](README.md) · [MIT](LICENSE)
+Check what’s left to pay this month, record the actual charge and export calendar reminders. The optional Rhythm skill is free to download. Access to ChatGPT and Codex depends on your plan and settings. The web app supports English and Russian.
+
+[**Open the free app**](https://rhythm-payments.chundaev.chatgpt.site/) · [**Install the skill**](SKILL-INSTALL.md#english) · [Skill ZIP](https://raw.githubusercontent.com/Chundaev/rhythm-payments/skill-v1.1.0/downloads/rhythm-payments.zip) · [Русская версия](README.md) · [MIT](LICENSE)
 
 ![Sample bills in Rhythm. Record an actual charge, check the balance and compare two rates](media/rhythm-en.gif)
 

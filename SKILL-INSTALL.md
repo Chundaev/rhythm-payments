@@ -2,6 +2,8 @@
 
 [Исходник навыка / Skill source](plugins/rhythm/skills/rhythm-payments/SKILL.md) · [Скачать навык / Download skill](https://raw.githubusercontent.com/Chundaev/rhythm-payments/skill-v1.1.0/downloads/rhythm-payments.zip) · [Открыть Ритм / Open Rhythm](https://rhythm-payments.chundaev.chatgpt.site/)
 
+**Веб-приложение и навык «Ритма» бесплатны.** Для работы в браузере не нужен аккаунт ChatGPT. Доступ к самому ChatGPT, Codex и установке навыков зависит от вашего тарифа и настроек рабочего пространства.
+
 Версия 1.1.0 работает с текстом, скриншотами в чатах с поддержкой изображений и копиями JSON. Выберите один способ установки ниже. Подключение к банку, сервер MCP и ключ API не нужны. Для проверки и создания файлов нужен Python 3.9+ без внешних библиотек. Без выполнения кода доступен разбор небольших списков в чате.
 
 ## Установка в ChatGPT
@@ -54,6 +56,8 @@ codex plugin add rhythm@rhythm-tools
 Браузер и чат не синхронизируются автоматически. Копии содержат незашифрованные названия, суммы, псевдонимы счетов и заметки. Передавайте в чат только те данные, которыми готовы поделиться. Навык не проводит платежи и не отключает услуги у поставщика.
 
 ## English
+
+**The Rhythm web app and skill are free.** You can use the web app without ChatGPT. Access to ChatGPT, Codex and skill uploads depends on your plan and workspace settings.
 
 [OpenAI lists](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) eligible Business, Enterprise, Healthcare and Edu workspaces. If the Skills tab or uploads are unavailable, [use the browser demo](https://rhythm-payments.chundaev.chatgpt.site/) or paste the following fictional example into a regular chat.
 
