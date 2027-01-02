@@ -1,6 +1,6 @@
 # Rhythm — My Subscriptions
 
-> **Development branch 1.4.0-dev.1** · [Telegram sign-in and manual sync](TELEGRAM.md) are not live yet. The guide below describes the public 1.3.0 release.
+> **Development branch 1.4.0-rc.1** · [Telegram sign-in and manual sync](TELEGRAM.md) are available on the [test page](https://rhythm-payments.chundaev.chatgpt.site/telegram#account). The guide below describes the public 1.3.0 release.
 
 **Rhythm is a free, open-source app for tracking subscriptions and recurring bills.** All web app features are free. No account or bank connection required.
 

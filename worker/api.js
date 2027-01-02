@@ -28,8 +28,6 @@ const headers = {
 };
 const reply = (data, status = 200) => Response.json(data, { status, headers });
 const fail = (status) => reply({ error: status }, status);
-const redirect = (location) =>
-  new Response(null, { status: 303, headers: { ...headers, location } });
 function setCookie(res, name, value, ttl) {
   res.headers.append(
     "Set-Cookie",
@@ -55,84 +53,62 @@ export function ready(env) {
   return Boolean(
     env.DB &&
     /^\d+$/.test(env.TG_CLIENT_ID) &&
-    env.TG_CLIENT_SECRET &&
     /^[\w-]{43}$/.test(env.SYNC_KEY) &&
     /^https:\/\/[a-z\d.-]+$/.test(env.APP_ORIGIN),
   );
 }
 
+// Telegram Login's popup protocol. No Telegram code runs in the payments page.
 async function start(env) {
-  const verifier = random(),
-    state = random();
-  const params = new URLSearchParams({
+  const flow = random();
+  const url = new URL(issuer + "/auth");
+  url.search = new URLSearchParams({
+    response_type: "post_message",
     client_id: env.TG_CLIENT_ID,
-    scope: "openid",
-    response_type: "code",
     redirect_uri: env.APP_ORIGIN + "/auth/callback",
-    state,
-    code_challenge: await hash(verifier),
-    code_challenge_method: "S256",
+    scope: "openid",
+    nonce: await hash(flow),
   });
-  return setCookie(
-    redirect(issuer + "/auth?" + params),
-    "flow",
-    state + "." + verifier,
-    300,
-  );
+  return setCookie(reply({ url: url.href }), "flow", flow, 300);
 }
 
-async function callback(req, env, params, provider) {
-  const [state, verifier] = cookie(req, "flow").split(".");
-  const finish = (path) => setCookie(redirect(path), "flow", "", 0);
-  if (
-    !state ||
-    !verifier ||
-    state !== params.get("state") ||
-    !params.get("code") ||
-    params.has("error")
-  )
-    return finish("/#login-failed");
+async function callback(req, env, provider) {
+  const flow = cookie(req, "flow");
+  if (!/^[A-Za-z0-9_-]{43}$/.test(flow)) return fail(401);
+  const nonce = await hash(flow);
+  let owner;
   try {
-    const response = await provider.exchange(issuer + "/token", {
-      method: "POST",
-      redirect: "error",
-      signal: AbortSignal.timeout(8000),
-      headers: {
-        Authorization:
-          "Basic " + btoa(env.TG_CLIENT_ID + ":" + env.TG_CLIENT_SECRET),
-        "Content-Type": "application/x-www-form-urlencoded",
-      },
-      body: new URLSearchParams({
-        grant_type: "authorization_code",
-        code: params.get("code"),
-        client_id: env.TG_CLIENT_ID,
-        redirect_uri: env.APP_ORIGIN + "/auth/callback",
-        code_verifier: verifier,
-      }),
-    });
-    if (!response.ok) throw Error();
-    const { id_token } = await response.json();
+    const { id_token } = await readJson(req, 16384);
+    if (typeof id_token !== "string") return fail(400);
     const { payload } = await jwtVerify(id_token, provider.keys, {
       issuer,
       audience: env.TG_CLIENT_ID,
       algorithms: ["RS256"],
-      requiredClaims: ["sub", "iat", "exp"],
+      requiredClaims: ["sub", "iat", "exp", "nonce"],
       maxTokenAge: 300,
       clockTolerance: 5,
     });
     if (
       typeof payload.sub !== "string" ||
       !payload.sub ||
-      payload.aud !== env.TG_CLIENT_ID
+      payload.aud !== env.TG_CLIENT_ID ||
+      payload.nonce !== nonce
     )
-      throw Error();
-    const sid = random(),
-      now = Date.now();
-    const previous = await hash(cookie(req, "rhythm"));
-    const owner = await hash(
-      issuer + "/" + env.TG_CLIENT_ID + "/" + payload.sub,
-    );
+      return fail(401);
+    owner = await hash(issuer + "/" + env.TG_CLIENT_ID + "/" + payload.sub);
+  } catch {
+    return fail(401);
+  }
+  const sid = random(),
+    now = Date.now();
+  const previous = await hash(cookie(req, "rhythm"));
+  // An atomic batch prevents two copies of the same proof from signing in.
+  try {
     await env.DB.batch([
+      env.DB.prepare("DELETE FROM used_logins WHERE expires<=?").bind(now),
+      env.DB.prepare(
+        "INSERT INTO used_logins(nonce,expires) VALUES (?,?)",
+      ).bind(nonce, now + 660000),
       env.DB.prepare("DELETE FROM sessions WHERE expires<=? OR id=?").bind(
         now,
         previous,
@@ -141,15 +117,22 @@ async function callback(req, env, params, provider) {
         "INSERT INTO sessions(id,owner,expires) VALUES (?,?,?)",
       ).bind(await hash(sid), owner, now + lifetime * 1000),
     ]);
-    return setCookie(finish("/#account"), "rhythm", sid, lifetime);
-  } catch {
-    return finish("/#login-failed");
+  } catch (error) {
+    if (String(error).includes("UNIQUE constraint failed: used_logins.nonce"))
+      return fail(401);
+    throw error;
   }
+  return setCookie(
+    setCookie(reply({ signedIn: true }), "flow", "", 0),
+    "rhythm",
+    sid,
+    lifetime,
+  );
 }
 
 // Bound reads even when a client omits Content-Length.
-async function readJson(req) {
-  if (Number(req.headers.get("content-length")) > maxBytes) throw Error();
+async function readJson(req, limit = maxBytes) {
+  if (Number(req.headers.get("content-length")) > limit) throw Error();
   const reader = req.body.getReader(),
     decoder = new TextDecoder("utf-8", { fatal: true });
   let text = "",
@@ -158,7 +141,7 @@ async function readJson(req) {
     const { done, value } = await reader.read();
     if (done) break;
     bytes += value.length;
-    if (bytes > maxBytes) {
+    if (bytes > limit) {
       await reader.cancel();
       throw Error();
     }
@@ -287,24 +270,18 @@ async function sync(req, env, action) {
   return result.meta.changes ? reply({ revision: next }) : fail(409);
 }
 
-export async function api(
-  req,
-  env,
-  provider = { keys: telegramKeys, exchange: (...args) => fetch(...args) },
-) {
+export async function api(req, env, provider = { keys: telegramKeys }) {
   const url = new URL(req.url);
   if (!ready(env) || url.origin !== env.APP_ORIGIN) return fail(404);
   try {
-    if (url.pathname === "/auth/callback" && req.method === "GET")
-      return await callback(req, env, url.searchParams, provider);
     if (req.method !== "POST" || req.headers.get("Origin") !== env.APP_ORIGIN)
       return fail(403);
-    if (url.pathname === "/auth/start") return await start(env);
-    if (
-      !/^\/api\/[a-z]+$/.test(url.pathname) ||
-      req.headers.get("Content-Type") !== "application/json"
-    )
+    if (req.headers.get("Content-Type") !== "application/json")
       return fail(400);
+    if (url.pathname === "/auth/callback")
+      return await callback(req, env, provider);
+    if (url.pathname === "/auth/start") return await start(env);
+    if (!/^\/api\/[a-z]+$/.test(url.pathname)) return fail(400);
     return await sync(req, env, url.pathname.slice(5));
   } catch {
     return fail(503);

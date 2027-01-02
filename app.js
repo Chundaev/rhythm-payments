@@ -1206,17 +1206,9 @@ setInterval(() => {
 }, 30000);
 load();
 render();
-if (sync && ["#account", "#login-failed"].includes(location.hash)) {
-  const success = location.hash === "#account";
-  history.replaceState(null, "", "/");
-  if (success) sync("open");
-  else
-    toast(
-      t(
-        "Вход не выполнен. Местные данные сохранены.",
-        "Sign-in failed. Local data was kept.",
-      ),
-    );
+if (sync && location.hash === "#account") {
+  history.replaceState(null, "", location.pathname);
+  sync("open");
 }
 if (
   $("link[rel=manifest]") &&

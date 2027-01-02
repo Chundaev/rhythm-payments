@@ -10,7 +10,11 @@ export default {
     if (!file || !["GET", "HEAD"].includes(req.method))
       return new Response("Not found", { status: 404 });
     const [type, raw] = file;
-    const enabled = ready(env) && env.APP_ORIGIN === origin;
+    const trial = Boolean(files["/telegram"]);
+    const enabled =
+      ready(env) &&
+      env.APP_ORIGIN === origin &&
+      (!trial || pathname === "/telegram");
     let body =
       type === "image/png"
         ? Uint8Array.from(atob(raw), (c) => c.charCodeAt(0))
@@ -24,6 +28,9 @@ export default {
       headers: {
         "Content-Type": type + (type === "image/png" ? "" : "; charset=utf-8"),
         "Cache-Control": "no-cache",
+        ...(trial && pathname === "/telegram"
+          ? { "X-Robots-Tag": "noindex, nofollow" }
+          : {}),
         "X-Content-Type-Options": "nosniff",
         "Referrer-Policy": "same-origin",
         "Content-Security-Policy":

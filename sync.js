@@ -37,6 +37,77 @@ export function snapshot(items) {
   return data;
 }
 
+const telegramOrigin = "https://oauth.telegram.org";
+
+// Bind replies to the exact Telegram window. The server verifies the token,
+// including its one-time nonce, before issuing a session cookie.
+export async function telegramLogin(dialog) {
+  const popup = window.open(
+    "about:blank",
+    "_blank",
+    "popup,width=550,height=650",
+  );
+  if (!popup) throw "blocked";
+  const controller = new AbortController();
+  const cancel = () => controller.abort();
+  dialog.addEventListener("close", cancel, { once: true });
+  const timeout = setTimeout(cancel, 300000);
+  async function post(action, body) {
+    const res = await fetch("/auth/" + action, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      cache: "no-store",
+      redirect: "error",
+      signal: controller.signal,
+    });
+    if (!res.ok) throw "login";
+    return res.json();
+  }
+  try {
+    const { url } = await post("start", {});
+    const target = new URL(url);
+    if (target.origin !== telegramOrigin || target.pathname !== "/auth")
+      throw "login";
+    const id_token = await new Promise((resolve, reject) => {
+      function receive(event) {
+        if (event.origin !== telegramOrigin || event.source !== popup) return;
+        let msg = event.data;
+        if (typeof msg === "string") {
+          try {
+            msg = JSON.parse(msg);
+          } catch {
+            return;
+          }
+        }
+        if (msg?.event !== "auth_result") return;
+        if (msg.error || typeof msg.result !== "string") finish(null);
+        else finish(msg.result);
+      }
+      const stop = () => finish(null);
+      function finish(token) {
+        clearInterval(timer);
+        window.removeEventListener("message", receive);
+        controller.signal.removeEventListener("abort", stop);
+        if (token) resolve(token);
+        else reject("login");
+      }
+      const timer = setInterval(() => {
+        if (popup.closed) stop();
+      }, 500);
+      window.addEventListener("message", receive);
+      controller.signal.addEventListener("abort", stop, { once: true });
+      if (controller.signal.aborted || popup.closed) return stop();
+      popup.location.replace(target.href);
+    });
+    await post("callback", { id_token });
+  } finally {
+    clearTimeout(timeout);
+    dialog.removeEventListener("close", cancel);
+    if (!popup.closed) popup.close();
+  }
+}
+
 export function accountPanel({ modal, t, btn, local, replace, download }) {
   let tab,
     generation = 0;
@@ -77,11 +148,9 @@ export function accountPanel({ modal, t, btn, local, replace, download }) {
       );
     try {
       if (action === "signIn") {
-        const form = document.createElement("form");
-        form.method = "post";
-        form.action = "/auth/start";
-        document.body.append(form);
-        form.submit();
+        pending();
+        await telegramLogin(dialog);
+        if (current()) return run("open");
         return;
       }
       if (action === "open") {
@@ -90,10 +159,13 @@ export function accountPanel({ modal, t, btn, local, replace, download }) {
         if (!current()) return;
         if (!session.signedIn) {
           show(
-            p(
-              "Гостевой режим. Платежи остаются в браузере. Вход через Telegram не включает синхронизацию.",
-              "Guest mode. Payments stay in this browser. Signing in does not enable sync.",
-            ) +
+            (location.pathname === "/telegram"
+              ? p("Проверка входа через Telegram", "Telegram sign-in test")
+              : "") +
+              p(
+                "Гостевой режим. Платежи остаются в браузере. Вход через Telegram не включает синхронизацию.",
+                "Guest mode. Payments stay in this browser. Signing in does not enable sync.",
+              ) +
               p(
                 "Telegram подтвердит идентификатор аккаунта. Телефон и доступ к переписке не нужны.",
                 "Telegram confirms your account identifier. No phone number or access to chats is requested.",
@@ -296,6 +368,20 @@ export function accountPanel({ modal, t, btn, local, replace, download }) {
       await handlers[action]?.(current);
     } catch (code) {
       if (seq !== generation || !dialog.open) return;
+      if (action === "signIn") {
+        show(
+          (code === "blocked"
+            ? p(
+                "Разрешите всплывающие окна для «Ритма» и повторите вход.",
+                "Allow pop-ups for Rhythm and try again.",
+              )
+            : p(
+                "Вход не завершён. Откройте «Ритм» в браузере и повторите попытку. Местные записи сохранены.",
+                "Sign-in did not finish. Open Rhythm in your browser and retry. Local records are safe.",
+              )) + button("open", "Вернуться", "Back"),
+        );
+        return;
+      }
       const msg =
         code === 409
           ? p(

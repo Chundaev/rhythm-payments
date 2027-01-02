@@ -29,6 +29,7 @@ const data = snapshot([item]);
 function setup() {
   const db = new DatabaseSync(":memory:");
   db.exec(readFileSync("drizzle/0000_sync.sql", "utf8"));
+  db.exec(readFileSync("drizzle/0001_used_logins.sql", "utf8"));
   const DB = {
     prepare(sql) {
       const stmt = db.prepare(sql);
@@ -46,7 +47,6 @@ function setup() {
   const env = {
     APP_ORIGIN: origin,
     TG_CLIENT_ID: "123456",
-    TG_CLIENT_SECRET: "fixture",
     SYNC_KEY: base64url.encode(crypto.getRandomValues(new Uint8Array(32))),
     DB,
   };
@@ -62,49 +62,40 @@ function setup() {
     });
   async function login(sub = "user", claims = {}, badState = false) {
     const flow = await api(post("/auth/start"), env);
-    assert.equal(flow.status, 303);
-    const url = new URL(flow.headers.get("Location"));
+    assert.equal(flow.status, 200);
+    const url = new URL((await flow.json()).url);
     assert.equal(url.origin, "https://oauth.telegram.org");
     assert.equal(url.searchParams.get("scope"), "openid");
-    const state = badState ? "wrong" : url.searchParams.get("state");
-    let ok = false;
-    const provider = {
-      keys: pair.publicKey,
-      exchange: async (endpoint, options) => {
-        const verifier = options.body.get("code_verifier");
-        ok =
-          endpoint === "https://oauth.telegram.org/token" &&
-          url.searchParams.get("code_challenge") ===
-            base64url.encode(
-              new Uint8Array(
-                await crypto.subtle.digest(
-                  "SHA-256",
-                  new TextEncoder().encode(verifier),
-                ),
-              ),
-            );
-        const jwt = await new SignJWT({
-          iss: "https://oauth.telegram.org",
-          aud: env.TG_CLIENT_ID,
-          sub,
-          iat: Math.floor(Date.now() / 1000),
-          exp: Math.floor(Date.now() / 1000) + 300,
-          ...claims,
-        })
-          .setProtectedHeader({ alg: "RS256" })
-          .sign(pair.privateKey);
-        return Response.json({ id_token: jwt });
-      },
-    };
-    const callback = await api(
-      new Request(origin + "/auth/callback?code=demo&state=" + state, {
-        headers: { cookie: flow.headers.get("Set-Cookie").split(";")[0] },
-      }),
-      env,
-      provider,
+    assert.equal(url.searchParams.get("response_type"), "post_message");
+    assert.equal(
+      url.searchParams.get("redirect_uri"),
+      origin + "/auth/callback",
     );
-    assert.equal(ok, !badState);
-    if (callback.headers.get("Location") !== "/#account") return null;
+    const jwt = await new SignJWT({
+      nonce: badState ? "wrong" : url.searchParams.get("nonce"),
+      iss: "https://oauth.telegram.org",
+      aud: env.TG_CLIENT_ID,
+      sub,
+      iat: Math.floor(Date.now() / 1000),
+      exp: Math.floor(Date.now() / 1000) + 300,
+      ...claims,
+    })
+      .setProtectedHeader({ alg: "RS256" })
+      .sign(pair.privateKey);
+    const check = () =>
+      api(
+        post(
+          "/auth/callback",
+          { cookie: flow.headers.get("Set-Cookie").split(";")[0] },
+          JSON.stringify({ id_token: jwt }),
+        ),
+        env,
+        { keys: pair.publicKey },
+      );
+    const callback = await check();
+    if (callback.status === 401) return null;
+    assert.equal(callback.status, 200);
+    assert.equal((await check()).status, 401);
     const cookie = callback.headers
       .getSetCookie()
       .find((c) => c.startsWith("__Host-rhythm="));
@@ -145,7 +136,7 @@ test("disabled by default, same origin POST only, no guest access", async () => 
     403,
   );
 });
-test("state, issuer, audience and expiration must match", async () => {
+test("single-use nonce, issuer, audience and expiration must match", async () => {
   const { login } = setup();
   assert.equal(await login("user", {}, true), null);
   for (const claims of [
