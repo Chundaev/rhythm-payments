@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "list": [
+    {"id":"home","name":"Интернет","amount":85000,"currency":"RUB","cat":"Дом и связь","unit":"month","step":1,"start":"2027-01-15","end":"","trial":false,"remind":1,"account":"","note":"","log":{}},
+    {"id":"movie","name":"Кино","amount":39900,"currency":"RUB","cat":"Развлечения","unit":"day","step":28,"start":"2027-01-05","end":"","trial":true,"remind":1,"account":"","note":"","log":{}}
+  ]
+}

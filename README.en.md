@@ -1,16 +1,24 @@
 # Rhythm — My Subscriptions
 
-[**Open Rhythm**](https://rhythm-payments.chundaev.chatgpt.site/) · [Русская версия](README.md)
+**What do I owe before payday, and how much could I save by changing plans?** Compare a full year of actual billing dates in ChatGPT or Codex. Track payments and export calendar reminders in an offline-first web app. No Rhythm account or bank access required. The interface supports English and Russian.
 
-Rhythm is an offline-first web app for tracking recurring bills and subscriptions. Switch between English and Russian in the header. No account, banking credentials or backend required.
+[**Open demo**](https://rhythm-payments.chundaev.chatgpt.site/) · [**Install the skill**](SKILL-INSTALL.md#english) · [Skill ZIP](https://raw.githubusercontent.com/Chundaev/rhythm-payments/skill-v1.1.0/downloads/rhythm-payments.zip) · [Русская версия](README.md) · [MIT](LICENSE)
+
+## Try a forecast without sharing personal data
+
+> Today is January 1, 2027. Payday is January 15. Keep internet at 850 RUB monthly from January 15. A movie trial renews at 399 RUB every 28 days from January 5. What is due before payday? What would I save in 2027 by switching to 199 RUB every 28 days from the first charge? Leave my plan unchanged.
+
+Internet falls on payday itself. The amount due before payday drops from 399 to 199 RUB. Over 2027 there are 13 movie charges. The annual plan costs 12 × 850 + 13 × 399 = 15,387 RUB. Savings of 13 × (399 − 199) = 2,600 RUB bring that down to 12,787 RUB. [Run this example](plugins/rhythm/skills/rhythm-payments/references/usage.md#audit-and-compare) · [Tests](skill.test.js)
+
+## What the skill does
+
+- Draft a schedule from text or a cropped screenshot in a vision-enabled chat. Review dates, prices and possible duplicates before saving.
+- Flag trial conversions and potential overlap. Protect essentials and compare scenarios without editing history. Each currency stays separate. Paid and skipped bills are excluded from future savings.
+- Continue with the latest JSON file in a private project or attach it again. A client with a persistent private folder can keep versioned snapshots. Browser transfers are manual. Restore replaces the full list.
+
+[Installation and examples](SKILL-INSTALL.md#english) · [Read the skill](plugins/rhythm/skills/rhythm-payments/SKILL.md) · [Contribute](CONTRIBUTING.md)
 
 ![Monthly dashboard with sample data](overview.en.png)
-
-## Skill for ChatGPT and Codex
-
-[Install from GitHub or download a ZIP](SKILL-INSTALL.md#english) · [Read SKILL.md](plugins/rhythm/skills/rhythm-payments/SKILL.md)
-
-Ask for a three-month forecast or an updated Rhythm JSON backup. Start from text or attach a backup you choose to share. Restoring replaces the current list. No MCP server or browser access required.
 
 ## Try it
 

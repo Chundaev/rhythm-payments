@@ -166,3 +166,213 @@ test("skill refuses ambiguous duplicates, invalid schedules, overwrites and inva
   assert.equal(h.read("plan.json").list[0].id, s.id);
   assert.throws(() => h.read("invalid.json"));
 });
+test("screenshot draft checks near-matches and validates schedules without saving", () => {
+  const h = session();
+  h.edit([internet]);
+  const original = h.read("plan.json");
+  h.save("draft.json", [
+    { ...internet, name: "ИНТЕР-нет", trial: true },
+    { ...internet, name: "Кино", unit: "day", step: 28 },
+  ]);
+  const args = [
+    "--input",
+    "plan.json",
+    "--preview",
+    "--actions",
+    "draft.json",
+    "--as-of",
+    "2027-03-01",
+  ];
+  const { saved, drafts } = h.run(args);
+  assert.equal(saved, false);
+  assert.deepEqual(drafts[0].checkMatches, ["Интернет"]);
+  assert.equal(drafts[0].nextDue, "2027-03-31");
+  assert.equal(drafts[1].nextDue, "2027-03-28");
+  h.save("draft.json", [{ ...internet, start: "2027-02-29" }]);
+  h.run(args, false);
+  h.run([...args, "--output", "draft-out.json"], false);
+  assert.deepEqual(h.read("plan.json"), original);
+});
+test("payday is exclusive and audit preserves commitments and real 28-day cadence", () => {
+  const h = session();
+  h.edit([
+    { ...internet, start: "2027-01-15" },
+    {
+      ...internet,
+      name: "Кино",
+      unit: "day",
+      step: 28,
+      amount: "399",
+      start: "2027-01-05",
+      trial: true,
+    },
+    {
+      ...internet,
+      name: "Mail",
+      start: "2027-01-12",
+      amount: "4.50",
+      currency: "USD",
+      unit: "once",
+    },
+  ]);
+  const plan = h.read("plan.json");
+  const [a, b] = plan.list;
+  h.save("what.json", {
+    keep: [a.id],
+    changes: [
+      { id: b.id, currency: "RUB", amount: "199", effective: "2027-01-05" },
+    ],
+    add: [
+      {
+        ...internet,
+        name: "Фото",
+        amount: "90",
+        start: "2027-01-10",
+        unit: "once",
+      },
+    ],
+  });
+  const result = h.run([
+    "--input",
+    "plan.json",
+    "--audit",
+    "--as-of",
+    "2027-01-01",
+    "--payday",
+    "2027-01-15",
+    "--scenario",
+    "what.json",
+  ]);
+  assert.equal(result.last, "2027-12-31");
+  assert.equal(result.items[0].charges, 13);
+  assert.equal(result.items[0].trialEnds, true);
+  assert.deepEqual(result.totals.RUB, {
+    baseline: "15387.00",
+    reductions: "2600.00",
+    additions: "90.00",
+    projected: "12877.00",
+    beforePayday: "399.00",
+    projectedBeforePayday: "289.00",
+  });
+  assert.equal(result.totals.USD.projectedBeforePayday, "4.50");
+  assert.deepEqual(result.reviewCategories["Дом и связь"], [a.id, b.id]);
+  assert.deepEqual(h.read("plan.json"), plan);
+});
+test("savings exclude prior, already paid, skipped and ended charges", () => {
+  const h = session();
+  h.edit([{ ...internet, end: "2027-06-30" }]);
+  const id = h.read("plan.json").list[0].id;
+  h.edit(
+    [
+      { action: "paid", id, date: "2027-03-31", amount: "833" },
+      { action: "skip", id, date: "2027-04-30" },
+    ],
+    "new.json",
+    "plan.json",
+  );
+  const args = [
+    "--input",
+    "new.json",
+    "--audit",
+    "--as-of",
+    "2027-02-01",
+    "--scenario",
+    "what.json",
+  ];
+  const cut = { id, effective: "2027-03-01", amount: "0", currency: "RUB" };
+  h.save("what.json", { changes: [cut] });
+  const r = h.run(args);
+  assert.equal(r.items[0].affected, 2);
+  assert.equal(r.totals.RUB.reductions, "1700.00");
+  assert.equal(r.totals.RUB.projected, "850.00");
+  for (const s of [
+    { keep: [id], changes: [cut] },
+    { changes: [cut, cut] },
+    { changes: [{ ...cut, currency: "USD" }] },
+    { changes: [{ ...cut, effective: "2027-01-01" }] },
+    { add: [{ action: "skip", id, date: "2027-05-31" }] },
+  ]) {
+    h.save("what.json", s);
+    h.run(args, false);
+  }
+});
+test("vault recovers latest across processes and rejects stale or corrupt versions", () => {
+  const h = session();
+  h.save("add.json", [internet]);
+  const vault = ["--vault", "."];
+  const add = [...vault, "--actions", "add.json", "--revision", "0"];
+  assert.equal(h.run(add).revision, 1);
+  const old = h.read("rhythm-000001.json");
+  const {
+    result: [bill],
+    revision,
+  } = h.run([...vault, "--list"]);
+  h.save("pay.json", [{ action: "paid", id: bill.id, date: bill.start }]);
+  const pay = [
+    ...vault,
+    "--actions",
+    "pay.json",
+    "--revision",
+    String(revision),
+  ];
+  assert.equal(h.run(pay).revision, 2);
+  h.run(pay, false);
+  h.run(add, false);
+  assert.deepEqual(h.read("rhythm-000001.json"), old);
+  assert.equal(
+    validate(h.read("rhythm-000002.json"))[0].log[bill.start].status,
+    "paid",
+  );
+  assert.equal(
+    h.run([...vault, "--audit", "--as-of", "2027-01-01"]).result.items[0]
+      .charges,
+    11,
+  );
+  const sandbox = session();
+  sandbox.save(".git", "gitdir: example");
+  sandbox.save("add.json", [internet]);
+  sandbox.run(add, false);
+  h.save("rhythm-000003.json", {});
+  h.run([...vault, "--list"], false);
+});
+test("annual forecast starting Feb 29 includes next Feb 28 and can cover 14 four-week bills", () => {
+  const h = session();
+  h.edit([{ ...internet, start: "2024-02-29", unit: "day", step: 28 }]);
+  const r = h.run([
+    "--input",
+    "plan.json",
+    "--audit",
+    "--as-of",
+    "2024-02-29",
+    "--payday",
+    "2024-02-29",
+  ]);
+  assert.equal(r.last, "2025-02-28");
+  assert.equal(r.totals.RUB.beforePayday, "0.00");
+  assert.equal(r.items[0].charges, 14);
+});
+test("published demo totals match the README and the web backup format", () => {
+  const h = session();
+  const plan = resolve(scripts, "../examples/plan.json");
+  const scenario = resolve(scripts, "../examples/scenario.json");
+  assert.equal(validate(read(plan)).length, 2);
+  const r = h.run([
+    "--input",
+    plan,
+    "--audit",
+    "--as-of",
+    "2027-01-01",
+    "--payday",
+    "2027-01-15",
+    "--scenario",
+    scenario,
+  ]);
+  assert.deepEqual(r.totals.RUB, {
+    baseline: "15387.00",
+    reductions: "2600.00",
+    additions: "0.00",
+    projected: "12787.00",
+    beforePayday: "399.00",
+    projectedBeforePayday: "199.00",
+  });
+});

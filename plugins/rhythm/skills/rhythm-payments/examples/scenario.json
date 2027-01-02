@@ -1,0 +1,6 @@
+{
+  "keep": ["home"],
+  "changes": [
+    {"id":"movie","currency":"RUB","amount":"199","effective":"2027-01-05"}
+  ]
+}

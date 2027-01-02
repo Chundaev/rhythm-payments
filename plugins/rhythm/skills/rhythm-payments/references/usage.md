@@ -52,3 +52,46 @@ A paid action without an amount uses the scheduled amount. Undo removes one mark
 - Optional add fields: cat, end, trial, remind, account, note. Default category is Другое. Russian category keys in all locales: Развлечения (entertainment), Сервисы (services), Дом и связь (home & mobile), Работа (work), Здоровье (health), Другое (other). Reminder lead days can be 0, 1, 2, 3, 7, 14 or 30. A reminder setting alone does not deliver notifications.
 - If a same-name entry in the same currency is intentional, include "allowDuplicate": true after confirming. The helper does not overwrite existing output files.
 - If no runtime is available, count recurring dates from the first scheduled date, clip to the last day of shorter months, then restore the original day. Total by currency using integer hundredths. Example: two charges of 850 RUB, one actually paid at 830.50 RUB and one due, give 830.50 + 850.00 = 1680.50 RUB.
+
+## Drafts from text or an image
+
+Use the add action format above. The host reads the image. Only pass the extracted rows to Python. Substitute --new for --input plan.json for an explicitly new plan.
+
+```sh
+python3 scripts/rhythm.py --input plan.json --preview --actions changes.json --as-of 2027-01-01
+```
+
+This validates the draft without writing it. checkMatches ignores case, spaces and punctuation. It also checks earlier draft rows. Resolve uncertain matches and get approval for image data before using the edit command. A receipt dated January 10 with no renewal date is insufficient for a new recurring schedule.
+
+## Audit and compare
+
+Run the fictional demo from the skill folder.
+
+```sh
+python3 scripts/rhythm.py --input examples/plan.json --audit --as-of 2027-01-01 --payday 2027-01-15 --scenario examples/scenario.json
+```
+
+The movie trial renews on January 5 for 399 RUB every 28 days. Internet is due on payday and excluded from the pre-payday figure. The lower movie price changes the cash needed before payday from 399 to 199 RUB. Over 2027 there are 13 charges. The saving is 13 × (399 − 199) = 2,600 RUB. Baseline 12 × 850 + 13 × 399 = 15,387 RUB. Projected 15,387 − 2,600 = 12,787 RUB.
+
+Use --audit alone with --as-of for a baseline. The window begins on that date and ends the day before its anniversary, through February 28 for a February 29 start. Only unmarked dates count. The optional --payday is exclusive. For an itemized list run a report ending one day earlier. When payday is today the pre-payday balance is zero. Show any overdue amounts in a separate report.
+
+The optional scenario JSON has three arrays. All amounts use major units as strings.
+
+- keep holds protected IDs.
+- changes takes at most one reduction per unprotected ID. Match its currency and cadence. Set effective to the first day the new amount applies and amount to "0" to model stopping. Confirm cancellation deadlines with the provider.
+- add takes add actions starting inside the window. To model changing cadence, stop the old schedule hypothetically and add the replacement at its actual price and start. For an intentional name collision confirm and use allowDuplicate. Never pass scenario actions to an edit command.
+
+Baseline − reductions + additions = projected. Compare each currency separately. Items show annual cost at the original rate for existing records and added cost for hypothetical records. Category matches only flag candidates for review.
+
+## Continue across sessions
+
+In ChatGPT, use the latest accessible file in the user's private project or current conversation. If a new copy is created, tell the user which version to keep in the project or attach next time. For a file-capable client with an existing user-approved private persistent folder outside Git, use the following instead. Files contain plaintext financial data. Use a separate folder per plan and avoid shared folders.
+
+```sh
+python3 scripts/rhythm.py --vault /private/plan --actions changes.json --revision 0
+python3 scripts/rhythm.py --vault /private/plan --list
+python3 scripts/rhythm.py --vault /private/plan --audit --as-of 2027-01-01
+python3 scripts/rhythm.py --vault /private/plan --actions updates.json --revision 1
+```
+
+Revision 0 is only for a new plan. To seed an empty folder with an existing backup, validate it with --input and --list, then copy it once as rhythm-000001.json without overwriting anything. Read back with --vault and --list. A vault result wraps the usual response in revision and result. Use the exact revision reviewed before edits. If it changed, reload and reconcile before retrying. Never fall back to an older copy silently. Each successful edit writes a fresh full snapshot with the next six-digit number. Earlier versions remain in that folder. There is no cloud sync or encryption by the helper.
