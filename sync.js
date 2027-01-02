@@ -108,7 +108,15 @@ export async function telegramLogin(dialog) {
   }
 }
 
-export function accountPanel({ modal, t, btn, local, replace, download }) {
+export function accountPanel({
+  modal,
+  t,
+  btn,
+  local,
+  replace,
+  download,
+  reflectAccount = () => {},
+}) {
   let tab,
     generation = 0;
   const dialog = document.querySelector("dialog");
@@ -133,6 +141,24 @@ export function accountPanel({ modal, t, btn, local, replace, download }) {
     if (!response.ok) throw response.status;
     return response.json();
   }
+  let statusVersion = 0,
+    expiry;
+  function setSession(session) {
+    clearTimeout(expiry);
+    reflectAccount(session.signedIn);
+    if (session.signedIn && session.remainingMs > 0) {
+      expiry = setTimeout(() => {
+        reflectAccount(false);
+      }, session.remainingMs);
+      expiry.unref?.();
+    }
+  }
+  async function sessionStatus() {
+    const seq = ++statusVersion;
+    const session = await request("status");
+    if (seq === statusVersion) setSession(session);
+    return session;
+  }
   let handlers = {};
   async function run(action) {
     const seq = ++generation;
@@ -155,7 +181,7 @@ export function accountPanel({ modal, t, btn, local, replace, download }) {
       }
       if (action === "open") {
         pending();
-        const session = await request("status");
+        const session = await sessionStatus();
         if (!current()) return;
         if (!session.signedIn) {
           show(
@@ -178,10 +204,10 @@ export function accountPanel({ modal, t, btn, local, replace, download }) {
           return;
         }
         tab = session.tab;
-        const label = p("Аккаунт Ритма · ", "Rhythm account · ").replace(
-          "</p>",
-          session.account + "</p>",
-        );
+        const label = p(
+          "<strong>Вы вошли через Telegram</strong><br>Код аккаунта · ",
+          "<strong>Signed in with Telegram</strong><br>Account code · ",
+        ).replace("</p>", session.account + "</p>");
         const logout = button(
           "logout",
           "Выйти на этом устройстве",
@@ -347,6 +373,11 @@ export function accountPanel({ modal, t, btn, local, replace, download }) {
       if (["enable", "disable", "logout"].includes(action)) {
         pending();
         await request(action);
+        if (action === "logout") {
+          ++statusVersion;
+          tab = undefined;
+          setSession({ signedIn: false });
+        }
         if (!current()) return;
         if (action === "enable") return run("open");
         show(
@@ -364,6 +395,7 @@ export function accountPanel({ modal, t, btn, local, replace, download }) {
       }
       await handlers[action]?.(current);
     } catch (code) {
+      if (code === 401) setSession({ signedIn: false });
       if (seq !== generation || !dialog.open) return;
       if (action === "signIn") {
         show(
@@ -406,5 +438,7 @@ export function accountPanel({ modal, t, btn, local, replace, download }) {
     generation++;
     handlers = {};
   });
+  // Reading the session never retrieves a snapshot or enables sync.
+  run.refresh = () => sessionStatus().catch(() => {});
   return run;
 }

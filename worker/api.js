@@ -155,7 +155,7 @@ async function sync(req, env, action) {
   const sql = (q, ...values) => db.prepare(q).bind(...values);
   const id = await hash(cookie(req, "rhythm"));
   const session = await sql(
-    "SELECT owner,consent FROM sessions WHERE id=? AND expires>?",
+    "SELECT owner,consent,expires FROM sessions WHERE id=? AND expires>?",
     id,
     Date.now(),
   ).first();
@@ -167,6 +167,7 @@ async function sync(req, env, action) {
   if (action === "status")
     return reply({
       signedIn: true,
+      remainingMs: session.expires - Date.now(),
       account: owner.slice(0, 8),
       enabled: !!consent,
       tab,

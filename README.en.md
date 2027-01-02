@@ -28,7 +28,7 @@ Internet falls on payday itself. The amount due before payday drops from 399 to 
 
 ## Try it
 
-[Download the desktop ZIP](https://raw.githubusercontent.com/Chundaev/rhythm-payments/main/downloads/Rhythm.zip), extract it and open Rhythm.html in your browser. You can also host the [PWA build](https://raw.githubusercontent.com/Chundaev/rhythm-payments/main/downloads/rhythm-pwa.zip) or build from source. The first screen contains sample data. Select a bill, enter the amount actually charged and choose **Mark as paid** to mark it paid. Use **Add** to create your first personal entry and replace the demo.
+[Download the desktop ZIP](https://raw.githubusercontent.com/Chundaev/rhythm-payments/main/downloads/Rhythm.zip), extract it and open Rhythm.html in your browser. You can also host the [PWA build](https://raw.githubusercontent.com/Chundaev/rhythm-payments/main/downloads/rhythm-pwa.zip) or build from source. The first screen contains sample data. Select a bill, enter the amount actually charged and choose **Mark as paid** to mark it paid. Use **Add** to create your first personal entry and replace the demo. Choose a currency beside the amount. **More options** contains the account label, end date, trial and notes.
 
 ## Appearance
 
@@ -62,7 +62,7 @@ Open http://localhost:3000. Serve the contents of dist on a dedicated HTTPS orig
 
 ## Privacy and support
 
-**[Telegram sign-in and sync](https://rhythm-payments.chundaev.chatgpt.site/telegram#account)** are available on the hosted web app. Open Settings → Telegram and sync. Sign-in alone never uploads records. Allow sync separately in each session. Upload on the first device, then download on the second. Confirm the record count before replacing a list. Transfers are manual and replace the entire list.
+**[Telegram sign-in and sync](https://rhythm-payments.chundaev.chatgpt.site/telegram#account)** are available on the hosted web app. Choose **Sign in** in the top right, then **Sign in with Telegram**. After sign-in, select **Account** in the same place. Sign-in alone never uploads records. Allow sync separately in each session. Upload on the first device, then download on the second. Confirm the record count before replacing a list. Transfers are manual and replace the entire list.
 
 Rhythm stores a single encrypted copy up to 1 MB per account. The server holds the decryption key. Telegram does not receive payment records. Sign-out keeps local data. [Sync and deletion guide](TELEGRAM.md#english). The offline HTML and static PWA builds work locally without sign-in.
 

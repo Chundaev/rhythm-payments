@@ -6,7 +6,7 @@
 
 ## Как это работает
 
-1. В настройках выберите «Telegram и синхронизация». Для входа Telegram подтверждает идентификатор. «Ритм» не запрашивает номер телефона, профиль или разрешение присылать сообщения.
+1. Нажмите «Войти» справа вверху, затем «Войти через Telegram». После входа кнопка в шапке изменится на «Аккаунт». В настройках также есть пункт «Telegram и синхронизация». Для входа Telegram подтверждает идентификатор. «Ритм» не запрашивает номер телефона, профиль или разрешение присылать сообщения.
 2. Если хотите перенести записи, отдельно разрешите синхронизацию в этом сеансе. Сам вход не даёт доступа к платёжной копии. При включении загружаются только сведения о наличии копии, её дате, версии и числе записей.
 3. На первом устройстве выберите «Отправить на сервер». Проверьте число записей и подтвердите отправку. Передаются параметры подписок, названия счетов, напоминания, заметки и история отметок. Не сохраняйте полные реквизиты карт. Демо и пустые списки отправить через интерфейс нельзя.
 4. На другом устройстве войдите с тем же аккаунтом, отдельно разрешите синхронизацию и сравните код аккаунта. Выберите «Получить с сервера». При необходимости скачайте местную копию JSON. Подтвердите замену. Загруженные записи останутся в браузере после выхода, поэтому не загружайте их на чужом устройстве.
@@ -27,4 +27,4 @@
 
 ## English
 
-Open [Telegram and sync](https://rhythm-payments.chundaev.chatgpt.site/telegram#account) in Settings. Guest mode remains the default. Telegram sign-in requests only the OpenID identifier. Each session requires separate consent before accessing cloud metadata. Upload and download are manual, with explicit replacement confirmation and revision checks. Signing out keeps local records and any server copy. Deleting the server copy turns off sync on all devices. The server holds the decryption key. Never send secrets in chat or commit them. To remove the copy, select Delete server copy and confirm. Your devices retain their local data.
+Choose **Sign in** in the top right or open [Telegram and sync](https://rhythm-payments.chundaev.chatgpt.site/telegram#account) in Settings. Guest mode remains the default. Telegram sign-in requests only the OpenID identifier. Each session requires separate consent before accessing cloud metadata. Upload and download are manual, with explicit replacement confirmation and revision checks. Signing out keeps local records and any server copy. Deleting the server copy turns off sync on all devices. The server holds the decryption key. Never send secrets in chat or commit them. To remove the copy, select Delete server copy and confirm. Your devices retain their local data.

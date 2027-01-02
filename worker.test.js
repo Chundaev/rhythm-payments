@@ -274,3 +274,28 @@ test("manual transfer waits for confirmation and shows the result of the current
   assert.match(body, /Server copy deleted/);
   closed();
 });
+
+test("the header refreshes login state without loading payment records", async (t) => {
+  const { login } = setup();
+  const device = await login();
+  const old = globalThis.document;
+  globalThis.document = { querySelector: () => ({ addEventListener() {} }) };
+  t.after(() => {
+    if (old === undefined) delete globalThis.document;
+    else globalThis.document = old;
+  });
+  const states = [],
+    calls = [];
+  t.mock.method(globalThis, "fetch", async (path, options) => {
+    const name = path.split("/").pop();
+    calls.push(name);
+    assert.equal(options.body, undefined);
+    return device.call(name);
+  });
+  const panel = accountPanel({ reflectAccount: (value) => states.push(value) });
+  await panel.refresh();
+  await device.call("logout");
+  await panel.refresh();
+  assert.deepEqual(states, [true, false]);
+  assert.deepEqual(calls, ["status", "status"]);
+});

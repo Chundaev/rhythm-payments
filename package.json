@@ -1,6 +1,6 @@
 {
   "name": "rhythm-payments",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "Ритм — мои подписки. Local-first subscription and recurring bill tracker.",
   "scripts": {
     "test": "node --test",

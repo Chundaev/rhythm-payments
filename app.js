@@ -34,6 +34,9 @@ import {
   Plus,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
+  LogIn,
+  CircleUserRound,
   ArrowRight,
   Check,
   X,
@@ -348,7 +351,15 @@ function attachLogoPicker(current) {
     logo: value.value,
   });
   function preview() {
-    trigger.innerHTML = logo(view()) + "<span>" + icon(Pencil, 12) + "</span>";
+    trigger.innerHTML =
+      (!name.value.trim() && !value.value
+        ? '<span aria-hidden="true" class="logo defaultLogo">' +
+          icon(Activity, 23) +
+          "</span>"
+        : logo(view())) +
+      "<span>" +
+      icon(Pencil, 12) +
+      "</span>";
     const choice = choices.find(([id]) => id === value.value);
     const label = choice
       ? t(choice[1], choice[2])
@@ -606,14 +617,14 @@ function render() {
   const rows = events(series, m, last(m));
   const notices = alerts();
   $("header").innerHTML =
-    `<div class="wrap">${btn("page:0", '<span class="mark">' + icon(Activity, 26) + t('</span><span class="brand-name">Ритм<span class="tagline"><span class="dash"> — </span>мои подписки</span></span>', '</span><span class="brand-name">Rhythm<span class="tagline"><span class="dash"> — </span>My Subscriptions</span></span>'), "brand", t("Ритм — мои подписки", "Rhythm — My Subscriptions"))}<nav aria-label="${t("Разделы", "Sections")}" style="--page:${page}"><span class="selection" aria-hidden="true"></span>${nav.map((t, i) => btn("page:" + i, icon([LayoutDashboard, Layers, CalendarDays, ChartPie][i], 18) + t, page === i ? "active" : "")).join("")}</nav><div class="actions">${btn("language", t("EN", "RU"), "language", t("Switch to English", "Переключить на русский"))}${demo ? btn("start", t("Демо · Начать", "Demo · Start"), "demo") : ""}${ib("alerts", Bell, t("Напоминания", "Reminders"), notices.length ? "dot" : "")}${ib("settings", Settings, t("Настройки", "Settings"))}</div></div>`;
+    `<div class="wrap">${btn("page:0", '<span class="mark">' + icon(Activity, 26) + t('</span><span class="brand-name">Ритм<span class="tagline"><span class="dash"> — </span>мои подписки</span></span>', '</span><span class="brand-name">Rhythm<span class="tagline"><span class="dash"> — </span>My Subscriptions</span></span>'), "brand", t("Ритм — мои подписки", "Rhythm — My Subscriptions"))}<nav aria-label="${t("Разделы", "Sections")}" style="--page:${page}"><span class="selection" aria-hidden="true"></span>${nav.map((t, i) => btn("page:" + i, icon([LayoutDashboard, Layers, CalendarDays, ChartPie][i], 18) + t, page === i ? "active" : "")).join("")}</nav><div class="actions">${btn("language", t("EN", "RU"), "language", t("Switch to English", "Переключить на русский"))}${demo && !sync ? btn("start", t("Демо · Начать", "Demo · Start"), "demo") : ""}${ib("alerts", Bell, t("Напоминания", "Reminders"), notices.length ? "dot" : "")}${ib("settings", Settings, t("Настройки", "Settings"))}${sync ? btn("sync:open", accountContent(), "account" + (signedIn ? " signedIn" : ""), accountTitle()) : ""}</div></div>`;
   $("nav .active").setAttribute("aria-current", "page");
   const overdue =
     page === 0 &&
     m === month(today) &&
     notices.some((e) => e.d < m && e.s.currency === currency);
   $("main").innerHTML =
-    `<div class="top"><h1>${nav[page]}${demo && page === 0 ? `<span class="free-label">${t("Бесплатно", "Free")}</span>` : ""}</h1>${page !== 1 ? picker() : ""}<div class="right">${cs.length > 1 ? t('<select aria-label="Валюта" id="currency">', '<select aria-label="Currency" id="currency">') + options(cs, currency) + "</select>" : ""}${btn("add", icon(Plus, 20) + t("Добавить", "Add"), "primary", t("Добавить", "Add"))}</div></div>${overdue ? btn("overdue", icon(AlertCircle) + t("Есть неоплаченные счета за прошлые месяцы ", "Some bills from earlier months are still unpaid ") + icon(ArrowRight), "warning") : ""}${page === 0 ? overview(rows) : page === 1 ? `<section><div class="tools"><input type="search" id="search" placeholder="${t("Поиск", "Search")}" aria-label="${t("Поиск", "Search")}" value="${esc(query)}"><select id="filter" aria-label="${t("Статус", "Status")}">${options({ all: t("Все записи", "All entries"), active: t("Активные", "Active"), ended: t("Завершённые", "Ended") }, filter)}</select></div><div id="results">${subs()}</div></section>` : page === 2 ? calendarPage(rows) : analytics(rows, series)}<footer>${demo ? t("Демонстрационные данные · ", "Sample data · ") + btn("start", t("Перейти к своим платежам", "Start tracking your payments"), "link") : t("Местная копия в браузере · ", "Local copy in this browser · ") + btn("backup", t("Скачать копию", "Download backup"), "link")}<br><a href="https://github.com/Chundaev/rhythm-payments" target="_blank" rel="noopener noreferrer">GitHub</a> · <a href="https://github.com/Chundaev/rhythm-payments/issues/new/choose" target="_blank" rel="noopener noreferrer">${t("Сообщить об ошибке", "Report an issue")}</a></footer>`;
+    `<div class="top"><h1>${nav[page]}${demo && page === 0 ? `<span class="free-label">${t("Бесплатно", "Free")}${sync ? '<span class="sampleLabel">' + t(" · Демо", " · Demo") + "</span>" : ""}</span>` : ""}</h1>${page !== 1 ? picker() : ""}<div class="right">${cs.length > 1 ? t('<select aria-label="Валюта" id="currency">', '<select aria-label="Currency" id="currency">') + options(cs, currency) + "</select>" : ""}${btn("add", icon(Plus, 20) + t("Добавить", "Add"), "primary", t("Добавить", "Add"))}</div></div>${overdue ? btn("overdue", icon(AlertCircle) + t("Есть неоплаченные счета за прошлые месяцы ", "Some bills from earlier months are still unpaid ") + icon(ArrowRight), "warning") : ""}${page === 0 ? overview(rows) : page === 1 ? `<section><div class="tools"><input type="search" id="search" placeholder="${t("Поиск", "Search")}" aria-label="${t("Поиск", "Search")}" value="${esc(query)}"><select id="filter" aria-label="${t("Статус", "Status")}">${options({ all: t("Все записи", "All entries"), active: t("Активные", "Active"), ended: t("Завершённые", "Ended") }, filter)}</select></div><div id="results">${subs()}</div></section>` : page === 2 ? calendarPage(rows) : analytics(rows, series)}<footer>${demo ? t("Демонстрационные данные · ", "Sample data · ") + btn("start", t("Перейти к своим платежам", "Start tracking your payments"), "link") : t("Местная копия в браузере · ", "Local copy in this browser · ") + btn("backup", t("Скачать копию", "Download backup"), "link")}<br><a href="https://github.com/Chundaev/rhythm-payments" target="_blank" rel="noopener noreferrer">GitHub</a> · <a href="https://github.com/Chundaev/rhythm-payments/issues/new/choose" target="_blank" rel="noopener noreferrer">${t("Сообщить об ошибке", "Report an issue")}</a></footer>`;
   if (restoreFocus) {
     const target = Array.from(
       document.querySelectorAll(
@@ -721,24 +732,38 @@ function edit(s) {
   const custom = !periods()[init.unit + init.step];
   modal(
     s ? t("Изменить платёж", "Edit payment") : t("Новый платёж", "New payment"),
-    `
- ${personal ? t("<p>Это будет ваш первый платёж. Примеры исчезнут из обзора.</p>", "<p>Saving your first payment will remove the sample data.</p>") : ""}
- <div class="fields">
- <div class="wide nameLogo"><button type="button" id="pickLogo" aria-haspopup="dialog"></button><input type="hidden" name="logo"> ${field(t("Название", "Name"), t('<input required maxlength="80" name="name" placeholder="Например, Netflix или интернет" value="', '<input required maxlength="80" name="name" placeholder="For example, Netflix or internet" value="') + esc(init.name) + '">')}</div>
- ${field(t("Сумма", "Amount"), price(init.amount))}
- ${field(t("Валюта", "Currency"), '<select name="currency" ' + (locked ? "disabled" : "") + ">" + options(currencies, init.currency) + "</select>")}
- ${field(t("Периодичность", "Repeat"), '<select name="cycle" ' + (locked ? "disabled" : "") + ">" + options({ ...periods(), custom: t("Свой интервал", "Custom interval") }, custom ? "custom" : init.unit + init.step) + "</select>")}
- ${field(t("Первое списание", "First charge"), '<input required type="date" min="1900-01-01" max="2199-12-31" name="start" value="' + init.start + '" ' + (locked ? "disabled" : "") + ">")}
- <div class="wide fields" id="custom" ${custom ? "" : "hidden"}>${field(t("Интервал", "Interval"), '<input name="step" required type="number" value="' + init.step + '" min="1" max="365" ' + (locked ? "disabled" : "") + ">")}${field(t("Единицы", "Unit"), '<select name="unit" ' + (locked ? "disabled" : "") + ">" + options({ day: t("Дни", "Days"), month: t("Месяцы", "Months") }, init.unit) + "</select>")}</div>
- ${field(t("Категория", "Category"), '<select name="cat">' + options(Object.fromEntries(cats.map((c) => [c, category(c)])), init.cat) + "</select>")}
- ${field(t("Напомнить", "Remind me"), '<select name="remind">' + options({ 0: t("В день оплаты", "On the due date"), 1: t("За день", "1 day before"), 2: t("За 2 дня", "2 days before"), 3: t("За 3 дня", "3 days before"), 7: t("За неделю", "1 week before"), 14: t("За 2 недели", "2 weeks before"), 30: t("За 30 дней", "30 days before") }, init.remind) + "</select>")}
- ${field(t("Счёт или карта", "Account or card"), t('<input name="account" maxlength="50" placeholder="Только название" value="', '<input name="account" maxlength="50" placeholder="Nickname only" value="') + esc(init.account) + '">')}
- ${field(t("Последний день", "Last day"), '<input name="end" type="date" min="1900-01-01" max="2199-12-31" value="' + init.end + '">')}
- <label class="wide check"><input type="checkbox" name="trial" ${init.trial ? "checked" : ""}>${t("Первое списание после бесплатного периода", "First charge after a free trial")}</label>
- ${field(t("Заметка", "Note"), '<input name="note" maxlength="400" value="' + esc(init.note) + t('" placeholder="Тариф, как отменить или сменить план">', '" placeholder="Plan or cancellation instructions">'), "wide")}
- </div>
- <p>${locked ? t("Есть история. Для смены графика или валюты завершите запись и создайте новую. Цена изменится для всех неотмеченных платежей.", "This schedule has a history. To change the frequency or currency, end it and add a new one. The new price applies to all unconfirmed payments.") : t("Укажите ближайшее списание. Последний день включён, оставьте его пустым для бессрочной подписки.", "Enter the next charge date. The last day is included. Leave it blank for ongoing subscriptions.")} ${t("Напоминания видны в приложении и доступны для экспорта в календарь.", "You can view reminders here or export them to your calendar.")}</p>
- <button class="primary block">${t("Сохранить", "Save")}</button>`,
+    `<div class="editorBody">
+    ${personal ? t('<p class="demoNote">Первый платёж заменит примеры в обзоре.</p>', '<p class="demoNote">Your first payment will replace the examples.</p>') : ""}
+    <div class="fields">
+    <div class="wide">
+      <label for="payName">${t("Название", "Name")}</label>
+      <div class="nameLogo"><button type="button" id="pickLogo" aria-haspopup="dialog"></button><input type="hidden" name="logo"><input id="payName" name="name" required maxlength="80" placeholder="${t("Например, Netflix", "For example, Netflix")}" value="${esc(init.name)}"></div>
+    </div>
+    <div class="wide">
+      <label for="payAmount">${t("Сумма", "Amount")}</label>
+      <div class="amountBox">${price(init.amount).replace("<input ", '<input id="payAmount" ')}
+        <select name="currency" aria-label="${t("Валюта", "Currency")}" ${locked ? "disabled" : ""}>${options(currencies, init.currency)}</select>
+      </div>
+    </div>
+    ${field(t("Повтор", "Repeat"), '<select name="cycle" ' + (locked ? "disabled" : "") + ">" + options({ ...periods(), custom: t("Свой интервал", "Custom interval") }, custom ? "custom" : init.unit + init.step) + "</select>")}
+    ${field(t(s ? "Первая оплата" : "Дата оплаты", s ? "First charge" : "Payment date"), '<input required type="date" min="1900-01-01" max="2199-12-31" name="start" value="' + init.start + '" ' + (locked ? "disabled" : "") + ">")}
+    <div class="wide fields" id="custom" ${custom ? "" : "hidden"}>${field(t("Интервал", "Interval"), '<input name="step" required type="number" value="' + init.step + '" min="1" max="365" ' + (locked ? "disabled" : "") + ">")}${field(t("Единицы", "Unit"), '<select name="unit" ' + (locked ? "disabled" : "") + ">" + options({ day: t("Дни", "Days"), month: t("Месяцы", "Months") }, init.unit) + "</select>")}</div>
+    ${field(t("Категория", "Category"), '<select name="cat">' + options(Object.fromEntries(cats.map((c) => [c, category(c)])), init.cat) + "</select>")}
+    ${field(t("Напомнить", "Remind me"), '<select name="remind">' + options({ 0: t("В день оплаты", "On the due date"), 1: t("За день", "1 day before"), 2: t("За 2 дня", "2 days before"), 3: t("За 3 дня", "3 days before"), 7: t("За неделю", "1 week before"), 14: t("За 2 недели", "2 weeks before"), 30: t("За 30 дней", "30 days before") }, init.remind) + "</select>")}
+    </div>
+    ${locked ? t('<p class="scheduleHint">График и валюта закреплены после первой отметки. Новая цена действует для всех неотмеченных платежей.</p>', '<p class="scheduleHint">The schedule and currency are locked after the first mark. The new price applies to all unmarked payments.</p>') : ""}
+    <details class="moreFields" ${init.trial || init.note || init.account || init.end ? "open" : ""}>
+      <summary><span>${t("Дополнительно", "More options")}<small>${t("Счёт, срок, пробный период и заметка", "Account, end date, trial and notes")}</small></span>${icon(ChevronDown, 18)}</summary>
+      <div class="fields">
+      ${field(t("Счёт или карта", "Account or card"), '<input name="account" maxlength="50" autocomplete="off" placeholder="' + t("Псевдоним", "Nickname only") + '" value="' + esc(init.account) + '">')}
+      ${field(t("Последний день", "Last day"), '<input name="end" type="date" min="1900-01-01" max="2199-12-31" value="' + init.end + '">')}
+      <label class="wide check"><input type="checkbox" name="trial" ${init.trial ? "checked" : ""}>${t("Первая оплата после пробного периода", "First charge after a free trial")}</label>
+      ${field(t("Заметка", "Note"), '<input name="note" maxlength="400" value="' + esc(init.note) + t('" placeholder="Тариф или способ отмены">', '" placeholder="Plan or cancellation instructions">'), "wide")}
+      </div>
+      <p class="scheduleHint">${t("Укажите дату первого списания. Для бессрочной подписки оставьте последний день пустым. Напоминания видны в приложении, их можно экспортировать в календарь.", "Enter the first charge date. Leave the last day blank for ongoing subscriptions. View reminders here or export them to your calendar.")}</p>
+    </details>
+    </div>
+    <div class="saveBar"><button class="primary block">${t(s ? "Сохранить изменения" : "Добавить платёж", s ? "Save changes" : "Add payment")}</button></div>`,
     (v) => {
       const amount = cents(v.price);
       if (!amount || !v.name.trim())
@@ -828,9 +853,52 @@ function edit(s) {
       else commit();
     },
   );
+  const editorForm = dialog.querySelector("form");
+  $(".saveBar").prepend(editorForm.querySelector(".error"));
+  editorForm.addEventListener(
+    "invalid",
+    (event) => {
+      const group = event.target.closest("details");
+      if (group) group.open = true;
+    },
+    true,
+  );
+  // Show the chosen locale even when the device uses another date format.
+  // Leave native input, validation, picker and keyboard editing available.
+  for (const input of editorForm.querySelectorAll("input[type=date]")) {
+    const wrap = document.createElement("span");
+    wrap.className = "editorDate";
+    input.before(wrap);
+    const caption = document.createElement("span");
+    caption.setAttribute("aria-hidden", "true");
+    function refreshDate() {
+      caption.textContent =
+        input.value && input.validity.valid
+          ? short(input.value) + " " + input.value.slice(0, 4)
+          : input.required
+            ? t("Выбрать", "Choose")
+            : t("Без срока", "No end date");
+    }
+    wrap.append(input, caption);
+    input.addEventListener("input", refreshDate);
+    input.addEventListener("change", refreshDate);
+    refreshDate();
+  }
+  const extra = editorForm.querySelector("details");
+  extra.querySelector("summary").addEventListener("click", () => {
+    requestAnimationFrame(() => {
+      if (extra.open) extra.scrollIntoView({ block: "nearest" });
+    });
+  });
   attachLogoPicker(init.logo);
-  $("[name=cycle]").onchange = (e) =>
-    ($("#custom").hidden = e.target.value !== "custom");
+  const updateInterval = () => {
+    const hidden = $("[name=cycle]").value !== "custom";
+    $("#custom").hidden = hidden;
+    for (const input of $("#custom").querySelectorAll("input,select"))
+      input.disabled = hidden || !!locked;
+  };
+  $("[name=cycle]").onchange = updateInterval;
+  updateInterval();
 }
 function entry(s, d) {
   const e = occurrence(s, d),
@@ -881,9 +949,40 @@ function download(name, data, type) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 30000);
 }
+let signedIn = false;
+function accountLabel() {
+  return signedIn ? t("Аккаунт", "Account") : t("Войти", "Sign in");
+}
+function accountContent() {
+  return (
+    icon(signedIn ? CircleUserRound : LogIn, 18) +
+    "<span>" +
+    accountLabel() +
+    "</span>"
+  );
+}
+function accountTitle() {
+  return signedIn
+    ? t(
+        "Вы вошли через Telegram. Открыть аккаунт",
+        "Signed in via Telegram. Open account",
+      )
+    : t("Войти через Telegram", "Sign in with Telegram");
+}
+function reflectAccount(value) {
+  signedIn = value;
+  const control = $("header .account");
+  if (!control) return;
+  control.innerHTML = accountContent();
+  control.title = accountTitle();
+  control.setAttribute("aria-label", control.title);
+  control.classList.toggle("signedIn", signedIn);
+}
+
 const sync =
   $("meta[name=rhythm-sync]")?.content === "telegram"
     ? accountPanel({
+        reflectAccount,
         modal,
         t,
         btn,
@@ -1209,6 +1308,15 @@ render();
 if (sync && location.hash === "#account") {
   history.replaceState(null, "", location.pathname);
   sync("open");
+} else if (sync) sync.refresh();
+if (sync) {
+  window.addEventListener("pageshow", (e) => {
+    if (e.persisted) sync.refresh();
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) sync.refresh();
+  });
+  window.addEventListener("online", sync.refresh);
 }
 if (
   $("link[rel=manifest]") &&
