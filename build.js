@@ -84,5 +84,5 @@ write(
   `const key='${key}';
 self.oninstall=e=>e.waitUntil(caches.open(key).then(c=>c.addAll(['./','index.html',...${JSON.stringify(files)}])).then(()=>self.skipWaiting()))
 self.onactivate=e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('rhythm-')&&k!==key).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))
-self.onfetch=e=>e.respondWith(caches.open(key).then(c=>c.match(e.request,{ignoreSearch:true})).then(r=>r||fetch(e.request)))`,
+self.onfetch=e=>{const path=new URL(e.request.url).pathname;if(e.request.method!=='GET'||path.startsWith('/api/')||path.startsWith('/auth/'))return;e.respondWith(caches.open(key).then(c=>c.match(e.request,{ignoreSearch:true})).then(r=>r||fetch(e.request)))}`,
 );

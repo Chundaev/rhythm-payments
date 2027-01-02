@@ -1,11 +1,12 @@
 {
   "name": "rhythm-payments",
-  "version": "1.3.0",
+  "version": "1.4.0-dev.1",
   "description": "Ритм — мои подписки. Local-first subscription and recurring bill tracker.",
   "scripts": {
     "test": "node --test",
     "build": "node build.js",
-    "check:release": "node scripts/release-check.js"
+    "check:release": "node scripts/release-check.js",
+    "build:worker": "node build.js && node scripts/worker-build.js"
   },
   "keywords": [
     "subscriptions",
@@ -19,6 +20,7 @@
   "type": "module",
   "dependencies": {
     "@fontsource-variable/manrope": "^6.0.1",
+    "jose": "^6.3.2",
     "lucide": "^1.98.0",
     "simple-icons": "^13.21.0"
   },

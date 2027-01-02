@@ -1,3 +1,4 @@
+import { accountPanel } from "./sync.js";
 import { choices, matchLogo, findLogos } from "./logos.js";
 import {
   cats,
@@ -279,6 +280,7 @@ function save(items, message) {
     dialog.close();
     render();
     toast(message + (demo ? t(" · деморежим", " · demo") : ""));
+    return true;
   } catch (e) {
     const warning =
       e.name === "Error"
@@ -879,12 +881,39 @@ function download(name, data, type) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 30000);
 }
+const sync =
+  $("meta[name=rhythm-sync]")?.content === "telegram"
+    ? accountPanel({
+        modal,
+        t,
+        btn,
+        local: () => {
+          if (stored !== localStorage.getItem(key)) throw 409;
+          return demo ? null : list;
+        },
+        replace: (items) => {
+          const prior = demo;
+          demo = false;
+          if (
+            !save(items, t("Копия загружена на устройство", "Copy downloaded"))
+          )
+            demo = prior;
+        },
+        download: (items) =>
+          download(
+            "rhythm-local-" + today + ".json",
+            JSON.stringify({ version: 1, list: items }),
+            "application/json",
+          ),
+      })
+    : null;
 function settings() {
   modal(
     t("Настройки", "Settings"),
     `<p class="version">${t("Ритм · Версия", "Rhythm · Version")} ${esc($('meta[name="application-version"]').content)}</p>
- <p>${t("Все функции «Ритма» бесплатны.", "All Rhythm web app features are free.")} ${demo ? t("Деморежим. Изменения примеров временные.", "Demo mode. Changes to samples are temporary.") : t("Данные хранятся только в этом браузере. Очистка данных сайта удалит записи. Сохраняйте копии в безопасном месте.", "Data is stored only in this browser. Clearing site data removes your records. Keep backups in a safe place.")}</p>
+ <p>${t("Все функции «Ритма» бесплатны.", "All Rhythm web app features are free.")} ${demo ? t("Деморежим. Изменения примеров временные.", "Demo mode. Changes to samples are temporary.") : t("Основная копия хранится в этом браузере. Очистка данных сайта удалит записи. Сохраняйте копии в безопасном месте.", "Your primary copy is in this browser. Clearing site data removes your records. Keep backups in a safe place.")}</p>
  ${demo ? btn("start", t("Начать со своими платежами", "Start tracking my payments"), "primary block") : btn("backup", icon(Download) + t("Скачать копию JSON", "Download backup JSON"), "soft block")}
+ ${sync ? btn("sync:open", t("Telegram и синхронизация", "Telegram and sync"), "soft block") : ""}
  <input id="file" type="file" accept=".json" hidden>
  ${btn("import", icon(Upload) + t("Восстановить из копии", "Restore from backup"), "soft block")}
  ${btn("ics", icon(CalendarPlus) + t("Экспорт в календарь", "Export to calendar"), "soft block")}
@@ -1045,6 +1074,9 @@ document.addEventListener("click", (e) => {
         true,
       );
       break;
+    case "sync":
+      sync?.(id);
+      break;
     case "settings":
       settings();
       break;
@@ -1174,6 +1206,18 @@ setInterval(() => {
 }, 30000);
 load();
 render();
+if (sync && ["#account", "#login-failed"].includes(location.hash)) {
+  const success = location.hash === "#account";
+  history.replaceState(null, "", "/");
+  if (success) sync("open");
+  else
+    toast(
+      t(
+        "Вход не выполнен. Местные данные сохранены.",
+        "Sign-in failed. Local data was kept.",
+      ),
+    );
+}
 if (
   $("link[rel=manifest]") &&
   location.protocol !== "file:" &&

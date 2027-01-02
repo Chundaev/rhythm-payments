@@ -1,5 +1,7 @@
 # Rhythm — My Subscriptions
 
+> **Development branch 1.4.0-dev.1** · [Telegram sign-in and manual sync](TELEGRAM.md) are not live yet. The guide below describes the public 1.3.0 release.
+
 **Rhythm is a free, open-source app for tracking subscriptions and recurring bills.** All web app features are free. No account or bank connection required.
 
 Check what’s left to pay this month, record the actual charge and export calendar reminders. The optional Rhythm skill is free to download. Access to ChatGPT and Codex depends on your plan and settings. The web app supports English and Russian.
