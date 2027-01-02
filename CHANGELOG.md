@@ -8,6 +8,7 @@ Find the web app version in Settings. The app and skill have independent version
 
 | Версия / Version | Изменения / Changes |
 | --- | --- |
+| [1.4.0](https://github.com/Chundaev/rhythm-payments/releases/tag/v1.4.0) | Вход через Telegram и ручная синхронизация с отдельным согласием. Гостевой режим сохранён / Optional Telegram sign-in and consent-based manual sync. Guest mode stays available |
 | [1.3.0](https://github.com/Chundaev/rhythm-payments/releases/tag/v1.3.0) | Обновлённая навигация, мобильные формы и системная тема / Floating tabs, mobile sheets and device theme |
 | [1.2.0](https://github.com/Chundaev/rhythm-payments/releases/tag/v1.2.0) | Выбор логотипов / Offline logo picker |
 | [1.1.0](https://github.com/Chundaev/rhythm-payments/releases/tag/v1.1.0) | Русский и английский интерфейс / Russian and English UI |

@@ -159,13 +159,10 @@ export function accountPanel({ modal, t, btn, local, replace, download }) {
         if (!current()) return;
         if (!session.signedIn) {
           show(
-            (location.pathname === "/telegram"
-              ? p("Проверка входа через Telegram", "Telegram sign-in test")
-              : "") +
-              p(
-                "Гостевой режим. Платежи остаются в браузере. Вход через Telegram не включает синхронизацию.",
-                "Guest mode. Payments stay in this browser. Signing in does not enable sync.",
-              ) +
+            p(
+              "Гостевой режим. Платежи остаются в браузере. Вход через Telegram не включает синхронизацию.",
+              "Guest mode. Payments stay in this browser. Signing in does not enable sync.",
+            ) +
               p(
                 "Telegram подтвердит идентификатор аккаунта. Телефон и доступ к переписке не нужны.",
                 "Telegram confirms your account identifier. No phone number or access to chats is requested.",

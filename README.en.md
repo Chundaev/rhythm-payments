@@ -1,8 +1,6 @@
 # Rhythm — My Subscriptions
 
-> **Development branch 1.4.0-rc.1** · [Telegram sign-in and manual sync](TELEGRAM.md) are available on the [test page](https://rhythm-payments.chundaev.chatgpt.site/telegram#account). The guide below describes the public 1.3.0 release.
-
-**Rhythm is a free, open-source app for tracking subscriptions and recurring bills.** All web app features are free. No account or bank connection required.
+**Rhythm is a free, open-source app for tracking subscriptions and recurring bills.** Start without an account or bank connection. Optional Telegram sign-in lets you transfer records between devices.
 
 Check what’s left to pay this month, record the actual charge and export calendar reminders. The optional Rhythm skill is free to download. Access to ChatGPT and Codex depends on your plan and settings. The web app supports English and Russian.
 
@@ -51,7 +49,7 @@ Tap the pencil icon next to a payment name to search 56 built-in choices in Russ
 
 ## Build and test
 
-Use Node.js 22+ and npm. Use Python 3.9+ for the skill tests and the example static server.
+Use Node.js 24+ and npm. Use Python 3.9+ for the skill tests and the example static server.
 
 ```sh
 npm ci
@@ -63,6 +61,10 @@ python3 -m http.server 3000 --directory dist
 Open http://localhost:3000. Serve the contents of dist on a dedicated HTTPS origin for PWA installation. A service worker caches the application shell for offline use.
 
 ## Privacy and support
+
+**[Telegram sign-in and sync](https://rhythm-payments.chundaev.chatgpt.site/telegram#account)** are available on the hosted web app. Open Settings → Telegram and sync. Sign-in alone never uploads records. Allow sync separately in each session. Upload on the first device, then download on the second. Confirm the record count before replacing a list. Transfers are manual and replace the entire list.
+
+Rhythm stores a single encrypted copy up to 1 MB per account. The server holds the decryption key. Telegram does not receive payment records. Sign-out keeps local data. [Sync and deletion guide](TELEGRAM.md#english). The offline HTML and static PWA builds work locally without sign-in.
 
 Browser storage belongs to one profile and origin. Clearing site data can remove all records. Local file storage varies by browser. Export a JSON backup from settings before moving devices or switching origins. Restore replaces existing data after confirmation. JSON and ICS files are unencrypted. Keep them private.
 

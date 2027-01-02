@@ -1,8 +1,8 @@
 # Ритм · Telegram и синхронизация
 
-**Предварительный выпуск · 1.4.0-rc.1.** В открытой версии 1.3.0 и автономном HTML входа нет. Изменения в этой ветке требуют серверной сборки и проверенного бота. Для обычного учёта платежей авторизация по-прежнему не нужна. Навык из GitHub не подключается к пользовательским аккаунтам.
+**Версия 1.4.0** · [Открыть настройки синхронизации](https://rhythm-payments.chundaev.chatgpt.site/telegram#account)
 
-Для проверки откройте [страницу входа](https://rhythm-payments.chundaev.chatgpt.site/telegram#account) в обычном браузере. Проверку можно завершить на экране согласия, не включая синхронизацию. Страница использует тот же локальный список, что и основная версия.
+Для обычного учёта платежей авторизация не нужна. Вход доступен на сайте и в установленной с него версии. Автономный файл HTML и статический архив PWA работают без входа. Навык из GitHub не подключается к пользовательским аккаунтам.
 
 ## Как это работает
 
@@ -18,7 +18,7 @@
 
 - В [@BotFather](https://t.me/BotFather) создайте отдельного бота. Откройте **Login Widget**. В Trusted Origins укажите адрес сайта без пути. В Redirect URIs укажите точный адрес возврата `https://rhythm-payments.chundaev.chatgpt.site/auth/callback`. Для тестовой установки используйте отдельный HTTPS-адрес. Оставьте стандартную подпись RS256.
 - Добавьте переменные в защищённых настройках сервера. `APP_ORIGIN` содержит адрес сайта с https без завершающего слеша. `TG_CLIENT_ID` содержит числовой Client ID. Для `SYNC_KEY` сгенерируйте 32 случайных байта в base64url без заполнения. Храните этот секрет только на сервере. Токен Bot API и Client Secret для входа в отдельном окне не нужны. Не отправляйте секреты в чат и не сохраняйте их в Git. Разделяйте ключи тестовой и основной базы. Смена или утрата ключа без миграции сделает сохранённые копии нечитаемыми.
-- Используйте Node.js 24, `npm ci`, `npm test`, затем `npm run build:worker`. Для серверного артефакта Sites нужны только `dist/server/index.js`, `dist/.openai/hosting.json` и `dist/drizzle/`. Сохраните идентификатор существующего сайта в исходном манифесте Sites. Привязка D1 называется `DB`. При развёртывании применяйте SQL-миграции по порядку. Обычная команда `npm run build` собирает локальный интерфейс без входа. Для параллельной проверки выполните `npm run build`, затем `node scripts/worker-build.js /path/to/stable-dist` с отдельной папкой стабильной сборки. Главная страница сохранит стабильную версию, а `/telegram` откроет новую.
+- Используйте Node.js 24, `npm ci`, `npm test`, затем `npm run build:worker`. В архив Sites включите `dist/server/index.js`, исходный манифест `.openai/hosting.json` с идентификатором сайта и каталог `drizzle/`. В манифесте добавьте `"d1": "DB"` и уберите поле `static`. Привязка D1 называется `DB`. При развёртывании применяйте SQL-миграции по порядку. Обычная команда `npm run build` собирает локальный интерфейс без входа. Для параллельной проверки выполните `npm run build`, затем `node scripts/worker-build.js /path/to/stable-dist` с отдельной папкой стабильной сборки. Главная страница сохранит стабильную версию, а `/telegram` откроет новую.
 - До выпуска проверьте реальный вход, отказ в Telegram, возврат из установленного приложения, две независимые сессии, конфликт версий и удаление на вымышленных записях. Проверьте настройки журналирования и хранения резервных копий платформы. Не записывайте тела запросов, cookie, заголовки авторизации или параметры возврата в журналы приложения.
 
 ## Что хранится на сервере
@@ -27,4 +27,4 @@
 
 ## English
 
-Development build for the web app. Guest mode remains the default. Telegram sign-in requests only the OpenID identifier. Each session requires separate consent before accessing cloud metadata. Upload and download are manual, with explicit replacement confirmation and revision checks. Signing out keeps local records and any server copy. Deleting the server copy turns off sync on all devices. The server holds the decryption key. Never send secrets in chat or commit them. Test with a real Telegram bot before release.
+Open [Telegram and sync](https://rhythm-payments.chundaev.chatgpt.site/telegram#account) in Settings. Guest mode remains the default. Telegram sign-in requests only the OpenID identifier. Each session requires separate consent before accessing cloud metadata. Upload and download are manual, with explicit replacement confirmation and revision checks. Signing out keeps local records and any server copy. Deleting the server copy turns off sync on all devices. The server holds the decryption key. Never send secrets in chat or commit them. To remove the copy, select Delete server copy and confirm. Your devices retain their local data.

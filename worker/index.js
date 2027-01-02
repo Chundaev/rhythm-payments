@@ -6,7 +6,11 @@ export default {
     const { pathname, origin } = new URL(req.url);
     if (pathname.startsWith("/api/") || pathname.startsWith("/auth/"))
       return api(req, env);
-    const file = files[pathname === "/" ? "/index.html" : pathname];
+    // Keep the original sign-in link working after a trial graduates.
+    const file =
+      pathname === "/telegram"
+        ? (files["/telegram"] ?? files["/index.html"])
+        : files[pathname === "/" ? "/index.html" : pathname];
     if (!file || !["GET", "HEAD"].includes(req.method))
       return new Response("Not found", { status: 404 });
     const [type, raw] = file;
