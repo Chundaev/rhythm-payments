@@ -6,9 +6,21 @@
 
 ## Установка в ChatGPT
 
+[OpenAI](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) указывает Business, Enterprise, Healthcare и Edu с учётом настроек рабочего пространства. Если у вас нет вкладки Skills или кнопки загрузки, [перейдите к примеру без установки](#если-раздела-skills-нет).
+
 **Если доступен раздел Skills.** Скачайте ZIP навыка по ссылке выше и проверьте содержимое. Откройте **Plugins → Skills → Add → Upload from your computer**, выберите архив и дождитесь проверки. Доступность зависит от плана, роли и настроек рабочего пространства. [Справка OpenAI](https://help.openai.com/en/articles/20001066-skills-in-chatgpt)
 
 **Импорт из GitHub для администратора рабочего пространства.** В [Admin Console](https://admin.openai.com/) выберите рабочее пространство, затем **Plugins → Add → Import marketplace**. В поле Source вставьте `https://github.com/Chundaev/rhythm-payments`. Поле Path оставьте пустым. Для обновлений используйте ветку main, для фиксации версии укажите тег `skill-v1.1.0`. Проверьте результат импорта и доступ участников. Пакет rhythm включает один навык. [Инструкция OpenAI](https://help.openai.com/en/articles/20001504)
+
+## Если раздела Skills нет
+
+[Откройте демо](https://rhythm-payments.chundaev.chatgpt.site/) для ведения списка. Для разовой проверки скопируйте этот запрос в обычный чат. Он содержит только вымышленные данные.
+
+```text
+Составь график платежей на 2027 год. Интернет стоит 850 ₽ ежемесячно с 15 января, кино — 399 ₽ каждые 28 дней с 8 января. Сегодня 5 января. Все платежи пока впереди. Покажи, что придётся оплатить до 15 января, сам день зарплаты не включай. Перечисли все даты списаний за кино и найди месяц с двумя платежами. Сколько я сэкономлю за год, если с 8 января кино будет стоить 199 ₽ за те же 28 дней? Покажи формулу.
+```
+
+**Проверьте ответ.** До зарплаты нужно 399 ₽. В апреле кино оплачивается дважды, 2 и 30 числа. За 2027 год будет 13 списаний. Экономия составит 13 × (399 − 199) = 2 600 ₽. Обычный запрос не устанавливает навык, не запускает его проверку файлов и не получает доступ к браузеру.
 
 ## Установка отдельного навыка в Codex
 
@@ -42,6 +54,14 @@ codex plugin add rhythm@rhythm-tools
 Браузер и чат не синхронизируются автоматически. Копии содержат незашифрованные названия, суммы, псевдонимы счетов и заметки. Передавайте в чат только те данные, которыми готовы поделиться. Навык не проводит платежи и не отключает услуги у поставщика.
 
 ## English
+
+[OpenAI lists](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) eligible Business, Enterprise, Healthcare and Edu workspaces. If the Skills tab or uploads are unavailable, [use the browser demo](https://rhythm-payments.chundaev.chatgpt.site/) or paste the following fictional example into a regular chat.
+
+```text
+Today is January 5, 2027. Internet is paid for January. The movie club charges $12 every 28 days from January 8. Cloud storage starts January 18 at $9 monthly and mobile service starts January 31 at $24 monthly. How much is due before January 15, excluding payday? List every movie renewal in 2027. Which month has two charges? Calculate annual savings if each 28-day cycle costs $8 from the start.
+```
+
+Check for $12 before payday, two April charges on April 2 and April 30, and 13 × ($12 − $8) = $52 saved in 2027. This standalone prompt does not install the skill or run its backup validator.
 
 [Download the standalone skill ZIP](https://raw.githubusercontent.com/Chundaev/rhythm-payments/skill-v1.1.0/downloads/rhythm-payments.zip). If available, use **Plugins → Skills → Add → Upload from your computer** in ChatGPT. Availability depends on your plan, role and workspace settings. Workspace admins can use **Admin Console → Plugins → Add → Import marketplace** with source `https://github.com/Chundaev/rhythm-payments`, empty Path and optional tag `skill-v1.1.0`. In Codex use the skill-installer prompt or both CLI commands above. Choose one route.
 

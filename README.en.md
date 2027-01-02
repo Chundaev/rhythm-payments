@@ -4,6 +4,10 @@
 
 [**Open demo**](https://rhythm-payments.chundaev.chatgpt.site/) · [**Install the skill**](SKILL-INSTALL.md#english) · [Skill ZIP](https://raw.githubusercontent.com/Chundaev/rhythm-payments/skill-v1.1.0/downloads/rhythm-payments.zip) · [Русская версия](README.md) · [MIT](LICENSE)
 
+![Sample bills in Rhythm. Record an actual charge, check the balance and compare two rates](media/rhythm-en.gif)
+
+**Start with the browser demo.** Open an upcoming payment, enter a different amount and check your remaining balance. To compare plans in chat, try the [skill or standalone prompt](SKILL-INSTALL.md#english). [Share feedback](https://github.com/Chundaev/rhythm-payments/issues/new?template=feedback.md).
+
 ## Try a forecast without sharing personal data
 
 > Today is January 1, 2027. Payday is January 15. Keep internet at 850 RUB monthly from January 15. A movie trial renews at 399 RUB every 28 days from January 5. What is due before payday? What would I save in 2027 by switching to 199 RUB every 28 days from the first charge? Leave my plan unchanged.
