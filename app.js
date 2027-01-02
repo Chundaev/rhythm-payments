@@ -138,12 +138,12 @@ let today = local(),
 const key = "rhythm.v1",
   themeKey = "rhythm.theme";
 const colors = [
-  "#7356f5",
-  "#42c5aa",
-  "#ffac54",
-  "#699cfc",
-  "#ed739a",
-  "#a5abbe",
+  "#7960f9",
+  "#14bba3",
+  "#ff9f3c",
+  "#3689fa",
+  "#f45280",
+  "#8893ac",
 ];
 const navigation = () => [
   t("Обзор", "Overview"),
@@ -237,7 +237,10 @@ function load() {
   try {
     document.body.classList.toggle(
       "dark",
-      localStorage.getItem(themeKey) === "dark",
+      (localStorage.getItem(themeKey) ||
+        (matchMedia("(prefers-color-scheme: dark)").matches
+          ? "dark"
+          : "light")) === "dark",
     );
     stored = localStorage.getItem(key);
     demo = stored === null;
@@ -427,15 +430,52 @@ function empty(t) {
   );
 }
 function picker() {
-  return `<div class="picker">${ib("prev", ChevronLeft, t("Предыдущий месяц", "Previous month"))}${btn("today", monthName(m), "", t("К текущему месяцу", "Current month"))}${ib("next", ChevronRight, t("Следующий месяц", "Next month"))}</div>`;
+  return `<div class="picker" data-month="${m}">${ib("prev", ChevronLeft, t("Предыдущий месяц", "Previous month"))}${btn("today", monthName(m), "", t("К текущему месяцу", "Current month"))}${ib("next", ChevronRight, t("Следующий месяц", "Next month"))}</div>`;
 }
 function wave() {
-  return `<svg aria-hidden="true" class="wave" viewBox="0 0 410 190" preserveAspectRatio="none"><defs><linearGradient id="wave"><stop stop-color="#aa9aff" stop-opacity="0"/><stop offset=".52" stop-color="#d5cdff"/><stop offset="1" stop-color="#bcb0ff"/></linearGradient></defs>${Array.from({ length: 42 }, (_, i) => `<path d="M-20 ${70 + i * 2.9} C120 ${230 - i * 3.1} 139 ${-90 + i * 5} 260 ${53 + i * 2.1} S390 ${117 - i * 4} 450 ${-25 + i * 2}" stroke="url(#wave)" stroke-width=".85" fill="none" opacity="${0.78 - i * 0.012}"/>`).join("")}</svg>`;
+  // Iridescent curves are decorative. Only the progress bar encodes paid amounts.
+  return `<svg aria-hidden="true" class="wave" viewBox="0 0 500 260" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="silk" x1="0" x2=".95" y1=".9" y2=".22">
+        <stop stop-color="#8173ff" stop-opacity="0"/>
+        <stop offset=".43" stop-color="#797eff"/>
+        <stop offset=".65" stop-color="#b9eaff"/>
+        <stop offset=".79" stop-color="#ffc2ff"/>
+        <stop offset="1" stop-color="#8f75ff"/>
+      </linearGradient>
+      <linearGradient id="glass" x2=".24" y2="1">
+        <stop stop-color="#f9edff"/>
+        <stop offset=".17" stop-color="#f5abfe"/>
+        <stop offset=".53" stop-color="#9463fe" stop-opacity=".8"/>
+        <stop offset="1" stop-color="#4934cb" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="edge">
+        <stop stop-color="#ccceff" stop-opacity="0"/>
+        <stop offset=".46" stop-color="#a1daff"/>
+        <stop offset=".68" stop-color="#fff"/>
+        <stop offset="1" stop-color="#ffc6ff" stop-opacity=".45"/>
+      </linearGradient>
+      <filter id="glow" x="-35%" y="-50%" width="170%" height="200%">
+        <feGaussianBlur stdDeviation="9"/>
+      </filter>
+      <path id="crest" d="M-20 174 C 120 201 213 191 284 92 S411 -18 526 76"/>
+      <path id="fold" d="M-12 153 C179 252 239 12 360 51 S427 147 550 -12"/>
+    </defs>
+    <path d="M100 -50 C310 205 330 -72 504 14 L510 -30Z" fill="url(#glass)" opacity=".6"/>
+    <path d="M-20 174 C120 201 213 191 284 92 S411 -18 526 76 L532 202 C360 35 312 103 240 167 S125 225 -20 174" fill="url(#silk)"/>
+    <use href="#crest" fill="none" stroke="url(#silk)" stroke-width="23" filter="url(#glow)"/>
+    <use href="#crest" fill="none" stroke="url(#edge)" stroke-width="2"/>
+    <path d="M-12 153 C179 252 239 12 360 51 S427 147 550 -12 L530 180 C399 205 370 47 258 115 S128 217 -12 153" fill="url(#glass)"/>
+    <use href="#fold" fill="none" stroke="url(#edge)" stroke-width="15" filter="url(#glow)"/>
+    <use href="#fold" fill="none" stroke="url(#edge)" stroke-width="1.5"/>
+    <path d="M-10 169 Q160 219 325 109 T530 70 V290 H-10Z" fill="url(#silk)" opacity=".48"/>
+    ${Array.from({ length: 13 }, (_, i) => `<path d="M58 162 Q160 ${250 - i * 4} 326 ${112 + i * 2} T530 ${45 + i * 5}" fill="none" stroke="url(#edge)" opacity="${0.75 - i * 0.055}" stroke-width="${i === 0 ? 1.5 : 0.7}"/>`).join("")}
+  </svg>`;
 }
 function hero(rows) {
   const { total, paid, due } = totals(rows),
     pct = total ? Math.round((paid * 100) / total) : 0;
-  return `<section class="hero">${wave()}<div class="hint">${icon(Wallet)} ${t("К оплате за месяц", "Left to pay this month")}</div><strong>${money(due)}</strong><div class="progress-label"><span>${t("Оплачено", "Paid")} ${pct}%</span><span>${rows.filter((e) => e.status === "paid").length} ${t("из", "of")} ${rows.filter((e) => e.status !== "skip").length} ${t("платежей", rows.filter((e) => e.status !== "skip").length === 1 ? "payment" : "payments")}</span></div><div class="track"><div style="width:${pct}%"></div></div><div class="split"><span>${t("Уже оплачено", "Already paid")} <b>${money(paid)}</b></span><span>${t("Всего за месяц", "Monthly total")} <b>${money(total)}</b></span></div></section>`;
+  return `<section class="hero">${wave()}<div class="hint">${icon(Wallet)} ${t("К оплате за месяц", "Left to pay this month")}</div><strong>${money(due)}</strong><div class="progress-label"><span>${t("Оплачено", "Paid")} ${pct}%</span><span>${rows.filter((e) => e.status === "paid").length} ${t("из", "of")} ${rows.filter((e) => e.status !== "skip").length} ${t("платежей", rows.filter((e) => e.status !== "skip").length === 1 ? "payment" : "payments")}</span></div><div class="track" role="progressbar" aria-label="${t("Оплачено", "Paid")}" aria-valuenow="${pct}"><div style="width:${pct}%"></div></div><div class="split"><span>${t("Уже оплачено", "Already paid")} <b>${money(paid)}</b></span><span>${t("Всего за месяц", "Monthly total")} <b>${money(total)}</b></span></div></section>`;
 }
 function breakdown(rows, byCard = false) {
   const total = totals(rows).total,
@@ -453,14 +493,14 @@ function breakdown(rows, byCard = false) {
     .map(([label, v], i) => {
       const p = (v * 100) / total,
         color = colors[(byCard ? i : cats.indexOf(label)) % colors.length];
-      const ring = `<circle cx="60" cy="60" r="50" fill="none" stroke="${color}" stroke-width="16" pathLength="100" stroke-dasharray="${Math.max(p * 0.75, p - (p === 100 ? 0 : 0.85))} 100" stroke-dashoffset="${-offset}" transform="rotate(-90 60 60)"/>`;
+      const ring = `<circle cx="60" cy="60" r="50" fill="none" stroke="${color}" stroke-width="13" pathLength="100" stroke-dasharray="${Math.max(p * 0.75, p - (p === 100 ? 0 : 0.85))} 100" stroke-dashoffset="${-offset}" transform="rotate(-90 60 60)"/>`;
       offset += p;
       return {
         ring,
         line: `<div class="legend"><i style="background:${color}"></i><span>${esc(byCard ? label : category(label))}</span><b>${money(v)}</b></div>`,
       };
     });
-  return `<section><div class="title"><h2>${byCard ? t("По счетам", "By account") : t("По категориям", "By category")}</h2>${page === 0 ? ib("page:3", ArrowUpRight, t("Открыть аналитику", "Open insights")) : ""}</div>${total ? `<div class="chart"><div class="donut"><svg viewBox="0 0 120 120">${segments.map((x) => x.ring).join("")}</svg><div><b>${rows.filter((e) => e.status !== "skip").length}</b><small>${t("Платежи", "Payments")}</small></div></div><div class="legends">${segments.map((x) => x.line).join("")}</div></div>` : empty(t("Нет платежей за месяц", "No payments this month"))}</section>`;
+  return `<section><div class="title"><h2>${byCard ? t("По счетам", "By account") : t("По категориям", "By category")}</h2>${page === 0 ? ib("page:3", ArrowUpRight, t("Открыть аналитику", "Open insights")) : ""}</div>${total ? `<div class="chart"><div class="donut"><svg aria-hidden="true" viewBox="0 0 120 120">${segments.map((x) => x.ring).join("")}</svg><div><b>${rows.filter((e) => e.status !== "skip").length}</b><small>${t("Платежи", "Payments")}</small></div></div><div class="legends">${segments.map((x) => x.line).join("")}</div></div>` : empty(t("Нет платежей за месяц", "No payments this month"))}</section>`;
 }
 function calendar(rows, full = false) {
   let days = "";
@@ -531,9 +571,25 @@ function alerts() {
   }
   return due.sort((a, b) => a.d.localeCompare(b.d));
 }
+function updateThemeColor() {
+  $('meta[name="theme-color"]').content = document.body.classList.contains(
+    "dark",
+  )
+    ? "#0e0e15"
+    : "#f3f4fa";
+}
 function render() {
   const nav = navigation();
+  const previous = $("nav .active")?.dataset.a;
+  const previousMonth = $(".picker")?.dataset.month;
+  const active = document.activeElement;
+  const restoreFocus = active?.matches(
+    "nav button, .picker button, .days button, .language",
+  )
+    ? active.dataset.a
+    : null;
   document.documentElement.lang = lang;
+  updateThemeColor();
   document.title = t("Ритм — мои подписки", "Rhythm — My Subscriptions");
   const manifest = $("link[rel=manifest]");
   if (manifest)
@@ -548,13 +604,46 @@ function render() {
   const rows = events(series, m, last(m));
   const notices = alerts();
   $("header").innerHTML =
-    `<div class="wrap">${btn("page:0", '<span class="mark">' + icon(Activity, 26) + t('</span><span class="brand-name">Ритм<span class="tagline"><span class="dash"> — </span>мои подписки</span></span>', '</span><span class="brand-name">Rhythm<span class="tagline"><span class="dash"> — </span>My Subscriptions</span></span>'), "brand", t("Ритм — мои подписки", "Rhythm — My Subscriptions"))}<nav>${nav.map((t, i) => btn("page:" + i, icon([LayoutDashboard, Layers, CalendarDays, ChartPie][i], 18) + t, page === i ? "active" : "")).join("")}</nav><div class="actions">${btn("language", t("EN", "RU"), "language", t("Switch to English", "Переключить на русский"))}${demo ? btn("start", t("Демо · Начать", "Demo · Start"), "demo") : ""}${ib("alerts", Bell, t("Напоминания", "Reminders"), notices.length ? "dot" : "")}${ib("settings", Settings, t("Настройки", "Settings"))}</div></div>`;
+    `<div class="wrap">${btn("page:0", '<span class="mark">' + icon(Activity, 26) + t('</span><span class="brand-name">Ритм<span class="tagline"><span class="dash"> — </span>мои подписки</span></span>', '</span><span class="brand-name">Rhythm<span class="tagline"><span class="dash"> — </span>My Subscriptions</span></span>'), "brand", t("Ритм — мои подписки", "Rhythm — My Subscriptions"))}<nav aria-label="${t("Разделы", "Sections")}" style="--page:${page}"><span class="selection" aria-hidden="true"></span>${nav.map((t, i) => btn("page:" + i, icon([LayoutDashboard, Layers, CalendarDays, ChartPie][i], 18) + t, page === i ? "active" : "")).join("")}</nav><div class="actions">${btn("language", t("EN", "RU"), "language", t("Switch to English", "Переключить на русский"))}${demo ? btn("start", t("Демо · Начать", "Demo · Start"), "demo") : ""}${ib("alerts", Bell, t("Напоминания", "Reminders"), notices.length ? "dot" : "")}${ib("settings", Settings, t("Настройки", "Settings"))}</div></div>`;
+  $("nav .active").setAttribute("aria-current", "page");
   const overdue =
     page === 0 &&
     m === month(today) &&
     notices.some((e) => e.d < m && e.s.currency === currency);
   $("main").innerHTML =
-    `<div class="top"><h1>${nav[page]}${demo && page === 0 ? `<span class="free-label">${t("Бесплатно", "Free")}</span>` : ""}</h1>${page !== 1 ? picker() : ""}<div class="right">${cs.length > 1 ? t('<select aria-label="Валюта" id="currency">', '<select aria-label="Currency" id="currency">') + options(cs, currency) + "</select>" : ""}${btn("add", icon(Plus, 20) + t("Добавить", "Add"), "primary")}</div></div>${overdue ? btn("overdue", icon(AlertCircle) + t("Есть неоплаченные счета за прошлые месяцы ", "Some bills from earlier months are still unpaid ") + icon(ArrowRight), "warning") : ""}${page === 0 ? overview(rows) : page === 1 ? `<section><div class="tools"><input type="search" id="search" placeholder="${t("Поиск по названию", "Search by name")}" aria-label="${t("Поиск", "Search")}" value="${esc(query)}"><select id="filter" aria-label="${t("Статус", "Status")}">${options({ all: t("Все записи", "All entries"), active: t("Активные", "Active"), ended: t("Завершённые", "Ended") }, filter)}</select></div><div id="results">${subs()}</div></section>` : page === 2 ? calendarPage(rows) : analytics(rows, series)}<footer>${demo ? t("Демонстрационные данные · ", "Sample data · ") + btn("start", t("Перейти к своим платежам", "Start tracking your payments"), "link") : t("Данные хранятся в этом браузере · ", "Data stays in this browser · ") + btn("backup", t("Скачать копию", "Download backup"), "link")}<br><a href="https://github.com/Chundaev/rhythm-payments" target="_blank" rel="noopener noreferrer">GitHub</a> · <a href="https://github.com/Chundaev/rhythm-payments/issues/new/choose" target="_blank" rel="noopener noreferrer">${t("Сообщить об ошибке", "Report an issue")}</a></footer>`;
+    `<div class="top"><h1>${nav[page]}${demo && page === 0 ? `<span class="free-label">${t("Бесплатно", "Free")}</span>` : ""}</h1>${page !== 1 ? picker() : ""}<div class="right">${cs.length > 1 ? t('<select aria-label="Валюта" id="currency">', '<select aria-label="Currency" id="currency">') + options(cs, currency) + "</select>" : ""}${btn("add", icon(Plus, 20) + t("Добавить", "Add"), "primary", t("Добавить", "Add"))}</div></div>${overdue ? btn("overdue", icon(AlertCircle) + t("Есть неоплаченные счета за прошлые месяцы ", "Some bills from earlier months are still unpaid ") + icon(ArrowRight), "warning") : ""}${page === 0 ? overview(rows) : page === 1 ? `<section><div class="tools"><input type="search" id="search" placeholder="${t("Поиск", "Search")}" aria-label="${t("Поиск", "Search")}" value="${esc(query)}"><select id="filter" aria-label="${t("Статус", "Status")}">${options({ all: t("Все записи", "All entries"), active: t("Активные", "Active"), ended: t("Завершённые", "Ended") }, filter)}</select></div><div id="results">${subs()}</div></section>` : page === 2 ? calendarPage(rows) : analytics(rows, series)}<footer>${demo ? t("Демонстрационные данные · ", "Sample data · ") + btn("start", t("Перейти к своим платежам", "Start tracking your payments"), "link") : t("Данные хранятся в этом браузере · ", "Data stays in this browser · ") + btn("backup", t("Скачать копию", "Download backup"), "link")}<br><a href="https://github.com/Chundaev/rhythm-payments" target="_blank" rel="noopener noreferrer">GitHub</a> · <a href="https://github.com/Chundaev/rhythm-payments/issues/new/choose" target="_blank" rel="noopener noreferrer">${t("Сообщить об ошибке", "Report an issue")}</a></footer>`;
+  if (restoreFocus) {
+    const target = Array.from(
+      document.querySelectorAll(
+        "nav button, .picker button, .days button, .language",
+      ),
+    ).find((button) => button.dataset.a === restoreFocus);
+    target?.focus({ preventScroll: true });
+  }
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const changed = previous && previous !== "page:" + page;
+    const panel = $("main > .grid, main > section");
+    if (changed || (previousMonth && previousMonth !== m)) {
+      panel?.animate?.(
+        [
+          { opacity: 0.6, transform: "translateY(6px)" },
+          { opacity: 1, transform: "none" },
+        ],
+        { duration: 230, easing: "cubic-bezier(.2,.8,.2,1)" },
+      );
+    }
+    if (changed) {
+      const delta = Number(previous.slice(5)) - page;
+      const selection = $("nav .selection");
+      selection.animate?.(
+        [
+          { transform: `translateX(${100 * delta}%)` },
+          { transform: "translateX(0)" },
+        ],
+        { duration: 320, easing: "cubic-bezier(.22,.85,.23,1)" },
+      );
+    }
+  }
 }
 
 function options(obj, val) {
@@ -567,7 +656,7 @@ function options(obj, val) {
 }
 function modal(title, body, submit) {
   dialog.innerHTML =
-    `<div class="title"><h2>${esc(title)}</h2>${ib("close", X, t("Закрыть", "Close"))}</div>` +
+    `<div class="title"><h2 id="modal-title">${esc(title)}</h2>${ib("close", X, t("Закрыть", "Close"))}</div>` +
     (submit
       ? "<form>" + body + '<p class="error" role="alert"></p></form>'
       : body);
@@ -580,6 +669,7 @@ function modal(title, body, submit) {
         $(".error").textContent = err.message;
       }
     };
+  dialog.setAttribute("aria-labelledby", "modal-title");
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
 }
@@ -792,7 +882,8 @@ function download(name, data, type) {
 function settings() {
   modal(
     t("Настройки", "Settings"),
-    `<p>${t("Все функции «Ритма» бесплатны.", "All Rhythm web app features are free.")} ${demo ? t("Деморежим. Изменения примеров временные.", "Demo mode. Changes to samples are temporary.") : t("Данные хранятся только в этом браузере. Очистка данных сайта удалит записи. Сохраняйте копии в безопасном месте.", "Data is stored only in this browser. Clearing site data removes your records. Keep backups in a safe place.")}</p>
+    `<p class="version">${t("Ритм · Версия", "Rhythm · Version")} ${esc($('meta[name="application-version"]').content)}</p>
+ <p>${t("Все функции «Ритма» бесплатны.", "All Rhythm web app features are free.")} ${demo ? t("Деморежим. Изменения примеров временные.", "Demo mode. Changes to samples are temporary.") : t("Данные хранятся только в этом браузере. Очистка данных сайта удалит записи. Сохраняйте копии в безопасном месте.", "Data is stored only in this browser. Clearing site data removes your records. Keep backups in a safe place.")}</p>
  ${demo ? btn("start", t("Начать со своими платежами", "Start tracking my payments"), "primary block") : btn("backup", icon(Download) + t("Скачать копию JSON", "Download backup JSON"), "soft block")}
  <input id="file" type="file" accept=".json" hidden>
  ${btn("import", icon(Upload) + t("Восстановить из копии", "Restore from backup"), "soft block")}
@@ -959,6 +1050,7 @@ document.addEventListener("click", (e) => {
       break;
     case "theme":
       document.body.classList.toggle("dark");
+      updateThemeColor();
       localStorage.setItem(
         themeKey,
         document.body.classList.contains("dark") ? "dark" : "light",

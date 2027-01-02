@@ -11,3 +11,9 @@ For billing bugs, include the first date, interval, selected month, actions, exp
 3. Run `npm run build` and serve `dist` locally. Test with a new browser profile. Confirm that marking, skipping and undoing a payment update the dashboard and calendar consistently.
 4. For interface changes check 375, 768, 1024 and 1440 px. Use the demo for screenshots.
 5. Explain the behavior change and the checks you ran in your pull request. Never commit personal exports or credentials.
+
+## Выпуски / Releases
+
+Перед публикацией запустите `npm run build`, `npm test` и `npm run check:release -- app vX.Y.Z` или `npm run check:release -- skill skill-vX.Y.Z`, подставив номер новой версии. Для каждой линейки выбирайте следующий номер исправления, функционального выпуска или несовместимого обновления. Существующие теги сохраняйте.
+
+Run the release check before publishing. It compares the selected package version with the stable tags on origin and checks the built app version. Use the next patch, minor or major version in the relevant series. Keep existing release tags intact.

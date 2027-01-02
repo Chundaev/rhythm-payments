@@ -7,6 +7,7 @@ import {
   copyFileSync,
 } from "node:fs";
 import { createHash } from "node:crypto";
+const { version } = JSON.parse(read("package.json", "utf8"));
 mkdirSync("dist", { recursive: true });
 const js = (
   await build({
@@ -44,7 +45,7 @@ const font = ["latin", "cyrillic"]
       "}",
   )
   .join("");
-const html = `<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#7051ee"><meta name="description" content="Бесплатное приложение для учёта подписок и регулярных платежей без регистрации. Free subscription and bill tracker. No account required."><title>Ритм — мои подписки</title><link rel="icon" href="data:image/svg+xml,${encodeURIComponent(read("icon.svg", "utf8"))}"><link rel="manifest" href="manifest.webmanifest"><style>${font}${read("style.css")}</style></head><body><header></header><main></main><dialog></dialog><div id="toast" role="status"></div><script>${js}</script></body></html>`;
+const html = `<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="application-version" content="${version}"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f3f4fa"><meta name="description" content="Бесплатное приложение для учёта подписок и регулярных платежей без регистрации. Free subscription and bill tracker. No account required."><title>Ритм — мои подписки</title><link rel="icon" href="data:image/svg+xml,${encodeURIComponent(read("icon.svg", "utf8"))}"><link rel="manifest" href="manifest.webmanifest"><style>${font}${read("style.css")}</style></head><body><header></header><main></main><dialog></dialog><div id="toast" role="status"></div><script>${js}</script></body></html>`;
 const notices =
   read("LICENSE", "utf8") + "\n" + read("THIRD-PARTY.txt", "utf8");
 const withLicense = html.replace(

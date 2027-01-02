@@ -4,7 +4,7 @@
 
 Check what’s left to pay this month, record the actual charge and export calendar reminders. The optional Rhythm skill is free to download. Access to ChatGPT and Codex depends on your plan and settings. The web app supports English and Russian.
 
-[**Open the free app**](https://rhythm-payments.chundaev.chatgpt.site/) · [**Install the skill**](SKILL-INSTALL.md#english) · [Skill ZIP](https://raw.githubusercontent.com/Chundaev/rhythm-payments/skill-v1.1.0/downloads/rhythm-payments.zip) · [Русская версия](README.md) · [MIT](LICENSE)
+[**Open the free app**](https://rhythm-payments.chundaev.chatgpt.site/) · [**Install the skill**](SKILL-INSTALL.md#english) · [Skill ZIP](https://raw.githubusercontent.com/Chundaev/rhythm-payments/skill-v1.1.0/downloads/rhythm-payments.zip) · [Русская версия](README.md) · [MIT](LICENSE) · [Release history](CHANGELOG.md)
 
 ![Sample bills in Rhythm. Record an actual charge, check the balance and compare two rates](media/rhythm-en.gif)
 
@@ -29,6 +29,10 @@ Internet falls on payday itself. The amount due before payday drops from 399 to 
 ## Try it
 
 [Download the desktop ZIP](https://raw.githubusercontent.com/Chundaev/rhythm-payments/main/downloads/Rhythm.zip), extract it and open Rhythm.html in your browser. You can also host the [PWA build](https://raw.githubusercontent.com/Chundaev/rhythm-payments/main/downloads/rhythm-pwa.zip) or build from source. The first screen contains sample data. Select a bill, enter the amount actually charged and choose **Mark as paid** to mark it paid. Use **Add** to create your first personal entry and replace the demo.
+
+## Appearance
+
+Rhythm uses your device’s light or dark theme on first launch. Open Settings to choose a theme manually. The browser remembers that choice. On mobile, tabs float at the bottom and payment details open in a sheet. Transitions respect your reduced motion preference.
 
 ## Choose a logo
 
