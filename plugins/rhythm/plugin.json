@@ -1,0 +1,20 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "rhythm",
+  "version": "1.0.0",
+  "description": "Track recurring bills and subscriptions in chat. Build a payment plan, check upcoming renewals and update Rhythm JSON backups.",
+  "author": {"name": "Chundaev", "url": "https://github.com/Chundaev"},
+  "homepage": "https://rhythm-payments.chundaev.chatgpt.site/",
+  "repository": "https://github.com/Chundaev/rhythm-payments",
+  "license": "MIT",
+  "keywords": ["subscriptions", "recurring-payments", "budget", "подписки"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Rhythm · Мои подписки",
+        "shortDescription": "Plan recurring bills and track actual payments.",
+        "defaultPrompt": ["Какие подписки нужно оплатить до конца месяца?", "Create a recurring payment plan from my list."]
+      }
+    }
+  }
+}

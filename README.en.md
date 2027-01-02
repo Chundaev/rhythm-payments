@@ -6,6 +6,12 @@ Rhythm is an offline-first web app for tracking recurring bills and subscription
 
 ![Monthly dashboard with sample data](overview.en.png)
 
+## Skill for ChatGPT and Codex
+
+[Install from GitHub or download a ZIP](SKILL-INSTALL.md#english) · [Read SKILL.md](plugins/rhythm/skills/rhythm-payments/SKILL.md)
+
+Ask for a three-month forecast or an updated Rhythm JSON backup. Start from text or attach a backup you choose to share. Restoring replaces the current list. No MCP server or browser access required.
+
 ## Try it
 
 [Download the desktop ZIP](https://raw.githubusercontent.com/Chundaev/rhythm-payments/main/downloads/Rhythm.zip), extract it and open Rhythm.html in your browser. You can also host the [PWA build](https://raw.githubusercontent.com/Chundaev/rhythm-payments/main/downloads/rhythm-pwa.zip) or build from source. The first screen contains sample data. Select a bill, enter the amount actually charged and choose **Mark as paid** to mark it paid. Use **Add** to create your first personal entry and replace the demo.
@@ -25,7 +31,7 @@ Tap the pencil icon next to a payment name to search 56 built-in choices in Russ
 
 ## Build and test
 
-Use Node.js 22+ and npm. Python 3 is only needed for the example static server.
+Use Node.js 22+ and npm. Use Python 3.9+ for the skill tests and the example static server.
 
 ```sh
 npm ci

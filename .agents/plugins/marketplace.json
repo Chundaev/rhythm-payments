@@ -1,0 +1,12 @@
+{
+  "name": "rhythm-tools",
+  "interface": {"displayName": "Rhythm · Ритм"},
+  "plugins": [
+    {
+      "name": "rhythm",
+      "source": {"source": "local", "path": "./plugins/rhythm"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_USE"},
+      "category": "Productivity"
+    }
+  ]
+}

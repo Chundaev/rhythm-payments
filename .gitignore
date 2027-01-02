@@ -6,3 +6,6 @@ rhythm-*.json
 *.ics
 .env
 .env.*
+
+__pycache__/
+*.pyc

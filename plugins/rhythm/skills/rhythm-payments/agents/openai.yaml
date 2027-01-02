@@ -1,0 +1,4 @@
+interface:
+  display_name: "Ритм · My Subscriptions"
+  short_description: "Track subscriptions, bills and scheduled payments"
+  default_prompt: "Use $rhythm-payments to show my upcoming bills by currency and help me update my payment plan."
