@@ -14,11 +14,8 @@ export function nextTags(tags, prefix) {
     .sort(([x, y, z], [a, b, c]) => a - x || b - y || c - z);
   assert(versions.length, "No stable release found for " + prefix);
   const [major, minor, patch] = versions[0];
-  return [
-    `${prefix}${major}.${minor}.${patch + 1}`,
-    `${prefix}${major}.${minor + 1}.0`,
-    `${prefix}${major + 1}.0.0`,
-  ];
+  // Keep the current series until the maintainer explicitly changes policy.
+  return [`${prefix}${major}.${minor}.${patch + 1}`];
 }
 
 if (
@@ -63,6 +60,6 @@ if (
       .filter(Boolean),
     prefix,
   );
-  assert(allowed.includes(tag), "Expected one of " + allowed.join(", "));
+  assert(allowed.includes(tag), "Expected next patch " + allowed[0]);
   console.log("Verified " + tag);
 }
